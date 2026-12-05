@@ -4,12 +4,12 @@ using System.Text;
 
 namespace OptiScanner.Mobile.Models
 {
-    //Optik formdan okunan 4 haneli StudentNo (örneğin "1001") bilgisini veritabanındaki gerçek StudentId (int) değerine çevirmek için seçili kurumun öğrencilerini çekerken kullanacağız:
-    internal class StudentItem
+    // Optik formdan okunan 5 haneli StudentNo bilgisini veritabanındaki gerçek StudentId değerine çevirmek için kullanılır.
+    public class StudentItem
     {
-        public int Id{ get; set; }
-        public int InstutionId{ get; set; }
-        public string StudentNo{ get; set; }
-        public string NameSurname{ get; set; }
+        public int Id { get; set; }
+        public int InstitutionId { get; set; }
+        public string StudentNo { get; set; } = string.Empty;
+        public string NameSurname { get; set; } = string.Empty;
     }
 }

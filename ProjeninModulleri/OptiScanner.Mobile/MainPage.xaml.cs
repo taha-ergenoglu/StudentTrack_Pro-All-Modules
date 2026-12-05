@@ -5,60 +5,134 @@ namespace OptiScanner.Mobile
 {
     public partial class MainPage : ContentPage
     {
-        private readonly PendingScanStore _scanStore;
-        private bool _isProcessing;
-        private readonly OmrImageProcessor _omrProcessor = new();
+        private const int DefaultQuestionCount = 160;
 
+        private readonly PendingScanStore _scanStore;
+        private readonly OmrImageProcessor _omrProcessor = new();
+        private PendingOpticalScan? _lastScan;
+        private bool _isProcessing;
 
         public MainPage(PendingScanStore scanStore)
         {
             InitializeComponent();
             _scanStore = scanStore;
         }
+
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+
+            try
+            {
+                await RefreshQueueCountsAsync();
+
+                if (_lastScan is not null)
+                {
+                    _lastScan = await _scanStore.GetByIdAsync(_lastScan.Id);
+                    if (_lastScan is not null)
+                    {
+                        DisplayScanOnForm(_lastScan);
+                    }
+                    else
+                    {
+                        ResetScanForm();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Kuyruk Hatası", $"Yerel kuyruk bilgisi okunamadı: {ex.Message}", "Tamam");
+            }
+        }
+
         private async Task RefreshQueueCountsAsync()
         {
             List<PendingOpticalScan> pendingList = await _scanStore.GetPendingAsync();
             List<PendingOpticalScan> readyList = await _scanStore.GetReadyToSyncAsync();
-            int pendingCount = pendingList.Count;
-            int readyCount = readyList.Count;
-            LblPendingCount.Text = $"Askıda: {pendingCount}";
-            LblReadyCount.Text = $"Gönderilmeye hazır: {readyCount}";
+
+            LblPendingCount.Text = $"Askıda: {pendingList.Count}";
+            LblReadyCount.Text = $"Gönderime Hazır: {readyList.Count}";
         }
 
-        //OnAppearing methodu bizim kendi oluşturduğumuz method değildir. MainPage sınıfının miras olarak aldığı ContentPage ve onun bir üst sınıfı olan Page sınıfında virtual olarak tanımlı olan bir yaşam deöngüsü methodudur. Bunu kendi projemize uyarlamamız için mutlaka ezememiz (override etmemiz) gerekir
-        //Bir sayfa ekranda göründüğünde bu method tetiklenir
-        protected override async void OnAppearing()
+        private async Task SaveAndShowResultAsync(OmrScanResult? scanResult, int examId)
         {
-            base.OnAppearing();
-            await RefreshQueueCountsAsync(); // uygulama yeniden açıldığında veya bir sayfadan tekrardan ana sayfaya dönüldüğünde sayılar tekrardan güncellenir
-        }
-
-        //Ortak kaydetme ve durum güncelleme methodu
-        private async Task SaveAndShowResultAsync(OmrScanResult scanResult, int examId)
-        {
-            if (examId != 0 && scanResult != null)
+            if (examId <= 0 || scanResult is null)
             {
-                PendingOpticalScan savedRecord = await _scanStore.SaveFromScanResultAsync(scanResult, examId);
-                if(savedRecord.SituationStatus==ScanStatus.Pending)
-                {
-                    LblWarningText.Text = "Optik okunamadı askıda bekletiliyor";
-                }
-                else if(savedRecord.SituationStatus==ScanStatus.Solved)
-                {
-                    LblWarningText.Text = "Optik okunama başarılı";
-                }
-                await RefreshQueueCountsAsync();
+                await DisplayAlert("Uyarı", "Geçersiz okuma işlemi.", "Tamam");
+                return;
+            }
+
+            _lastScan = await _scanStore.SaveFromScanResultAsync(scanResult, examId);
+            DisplayScanOnForm(_lastScan);
+            await RefreshQueueCountsAsync();
+        }
+
+        private void DisplayScanOnForm(PendingOpticalScan scan)
+        {
+            EntStudentNo.Text = scan.StudentNo;
+            PckBooklet.SelectedItem = scan.BookletType is "A" or "B" ? scan.BookletType : null;
+            EdtMarkedAnswers.Text = scan.Answers;
+
+            if (scan.SituationStatus == ScanStatus.Pending)
+            {
+                LblLastScanStatus.Text = "Durum: Manuel kontrol gerekiyor (Askıda)";
+                LblLastScanStatus.TextColor = Color.FromArgb("#FFAB91");
+
+                List<string> messages = scan.Warnings.Count > 0
+                    ? scan.Warnings
+                    : BuildValidationMessages(scan);
+
+                LblWarningText.Text = string.Join(Environment.NewLine, messages);
+                BrdWarning.IsVisible = messages.Count > 0;
             }
             else
             {
-                await DisplayAlert("Uyarı", "Geçersiz okuma işlemi", "Cancel");
+                LblLastScanStatus.Text = "Durum: Okuma başarılı — Gönderime hazır";
+                LblLastScanStatus.TextColor = Color.FromArgb("#A5D6A7");
+                LblWarningText.Text = string.Empty;
+                BrdWarning.IsVisible = false;
             }
+        }
+
+        private void ResetScanForm()
+        {
+            EntStudentNo.Text = string.Empty;
+            PckBooklet.SelectedItem = null;
+            EdtMarkedAnswers.Text = string.Empty;
+            LblLastScanStatus.Text = "Durum: Bekleniyor";
+            LblLastScanStatus.TextColor = Color.FromArgb("#90CAF9");
+            LblWarningText.Text = string.Empty;
+            BrdWarning.IsVisible = false;
+        }
+
+        private static List<string> BuildValidationMessages(PendingOpticalScan scan)
+        {
+            var messages = new List<string>();
+
+            if (scan.InvalidStudentNo)
+                messages.Add("Öğrenci numarası 5 haneli rakam olmalıdır.");
+
+            if (scan.InvalidBooklet)
+                messages.Add("Kitapçık türü (A veya B) seçilmelidir.");
+
+            if (string.IsNullOrWhiteSpace(scan.Answers))
+                messages.Add("Cevap dizisi boş olamaz.");
+            else if (scan.UnresolvedQuestionCount > 0)
+                messages.Add($"Cevaplarda {scan.UnresolvedQuestionCount} adet şüpheli ('?') işaretleme bulunuyor.");
+
+            return messages;
         }
 
         private async void BtnRefreshLists_Clicked(object? sender, EventArgs e)
         {
-            // Askıdaki ve gönderime hazır listeleri yenileme işlemi 
-            await RefreshQueueCountsAsync();
+            try
+            {
+                await RefreshQueueCountsAsync();
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Yenileme Hatası", ex.Message, "Tamam");
+            }
         }
 
         // 1. KAMERA İLE ÇEK BUTONU
@@ -67,8 +141,8 @@ namespace OptiScanner.Mobile
             if (_isProcessing)
                 return;
 
-            int? examId = await GetSelectedExamIdOrWarnAsync();
-            if (examId is null)
+            ExamItem? selectedExam = await GetSelectedExamOrWarnAsync();
+            if (selectedExam is null)
                 return;
 
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -87,7 +161,7 @@ namespace OptiScanner.Mobile
                 if (photo is null)
                     return;
 
-                await ProcessPhotoAsync(photo, examId.Value);
+                await ProcessPhotoAsync(photo, selectedExam);
             }
             catch (PermissionException)
             {
@@ -105,8 +179,8 @@ namespace OptiScanner.Mobile
             if (_isProcessing)
                 return;
 
-            int? examId = await GetSelectedExamIdOrWarnAsync();
-            if (examId is null)
+            ExamItem? selectedExam = await GetSelectedExamOrWarnAsync();
+            if (selectedExam is null)
                 return;
 
             try
@@ -119,7 +193,7 @@ namespace OptiScanner.Mobile
                 if (photo is null)
                     return;
 
-                await ProcessPhotoAsync(photo, examId.Value);
+                await ProcessPhotoAsync(photo, selectedExam);
             }
             catch (PermissionException)
             {
@@ -137,23 +211,20 @@ namespace OptiScanner.Mobile
             if (_isProcessing)
                 return;
 
-            // API bağlantısı olmadan da yerel kuyruğu test edebilmek için sınav seçilmediyse varsayılan 1 atanır.
-            int examId = TryGetSelectedExamId() ?? 1;
+            int examId = TryGetSelectedExam()?.Id ?? 1;
 
             _isProcessing = true;
             LblImageStatus.Text = "Test optik formu üretiliyor ve işleniyor...";
 
             try
             {
-                // NOT: OmrImageProcessor içinde hazır bir simülasyon metodunuz varsa bu bloğu onunla değiştirin.
-                // Örnek: OmrScanResult scanResult = await Task.Run(() => _omrProcessor.GenerateAndProcessSampleSheet());
                 OmrScanResult scanResult = new()
                 {
-                    ReadStudentNo = "10001",                 // Askıda (Pending) testi için "100" veya "" yapabilirsiniz
+                    ReadStudentNo = "10001",
                     ReadBooklet = "A",
-                    ReadAnswers = "ABCD_ACDE",            // '?' içerdiği için kayıt Pending durumuna düşer; temizlerseniz Solved olur
-                    SuspiciousCount = 0,
-                    Warnings = new List<string> { },
+                    ReadAnswers = "ABCD?ACDE_",
+                    SuspiciousCount = 1,
+                    Warnings = new List<string> { "Soru 5: Çift işaretleme tespit edildi." },
                     AnnotatedImageBytes = Array.Empty<byte>()
                 };
 
@@ -174,10 +245,14 @@ namespace OptiScanner.Mobile
         }
 
         // ORTAK GÖRÜNTÜ İŞLEME METODU (Kamera ve Galeri için)
-        private async Task ProcessPhotoAsync(FileResult photo, int examId)
+        private async Task ProcessPhotoAsync(FileResult photo, ExamItem selectedExam)
         {
             _isProcessing = true;
             LblImageStatus.Text = "Optik form işleniyor, lütfen bekleyin...";
+
+            int questionCount = selectedExam.NumberOfQuestion > 0
+                ? selectedExam.NumberOfQuestion
+                : DefaultQuestionCount;
 
             try
             {
@@ -186,12 +261,10 @@ namespace OptiScanner.Mobile
                 await stream.CopyToAsync(memoryStream);
                 byte[] imageBytes = memoryStream.ToArray();
 
-                // OpenCV işlemi arayüzü dondurmaması için arka plan iş parçacığında çalıştırılır.
-                // NOT: ProcessOmrSheet metodunuz byte[] yerine dosya yolu (string) alıyorsa photo.FullPath gönderin.
                 OmrScanResult scanResult = await Task.Run(() =>
                 {
                     using MemoryStream processStream = new(imageBytes);
-                    return _omrProcessor.ProcessOmrSheet(processStream);
+                    return _omrProcessor.ProcessOmrSheet(processStream, questionCount);
                 });
 
                 byte[] previewBytes = scanResult.AnnotatedImageBytes is { Length: > 0 }
@@ -201,7 +274,7 @@ namespace OptiScanner.Mobile
                 UpdatePreviewImage(previewBytes);
                 LblImageStatus.Text = $"İşlendi: {photo.FileName}";
 
-                await SaveAndShowResultAsync(scanResult, examId);
+                await SaveAndShowResultAsync(scanResult, selectedExam.Id);
             }
             catch (Exception ex)
             {
@@ -214,58 +287,82 @@ namespace OptiScanner.Mobile
             }
         }
 
-        // ÖNİZLEME GÖRSELİNİ GÜNCELLEME
         private void UpdatePreviewImage(byte[]? imageBytes)
         {
-            if (imageBytes is { Length: > 0 })
-            {
-                ImgPreview.Source = ImageSource.FromStream(() => new MemoryStream(imageBytes));
-            }
-            else
-            {
-                ImgPreview.Source = null;
-            }
+            ImgPreview.Source = imageBytes is { Length: > 0 }
+                ? ImageSource.FromStream(() => new MemoryStream(imageBytes))
+                : null;
         }
 
-        // SEÇİLİ SINAV ID'SİNİ ALMA YARDIMCILARI
-        private int? TryGetSelectedExamId()
+        private ExamItem? TryGetSelectedExam()
         {
-            // NOT: "ExamItem" yerine PckExam.ItemsSource içine verdiğiniz gerçek sınav model sınıfınızın adını yazın (ör. ExamDto veya Exam).
-            if (PckExam.SelectedItem is ExamItem selectedExam && selectedExam.Id > 0)
-            {
-                return selectedExam.Id;
-            }
-
-            return null;
+            return PckExam.SelectedItem is ExamItem selectedExam && selectedExam.Id > 0
+                ? selectedExam
+                : null;
         }
 
-        private async Task<int?> GetSelectedExamIdOrWarnAsync()
+        private async Task<ExamItem?> GetSelectedExamOrWarnAsync()
         {
-            int? examId = TryGetSelectedExamId();
-            if (examId is null)
+            ExamItem? selectedExam = TryGetSelectedExam();
+            if (selectedExam is null)
             {
                 await DisplayAlert("Sınav Seçilmedi", "Tarama yapmadan önce lütfen listeden bir sınav seçin.", "Tamam");
             }
 
-            return examId;
+            return selectedExam;
         }
 
         private async void BtnOpenPendingScans_Clicked(object? sender, EventArgs e)
         {
-            // Askıda kalanlar sayfası oluşturulduğunda yönlendirme buraya eklenecek
             await DisplayAlert("Bilgi", "Askıdakiler ekranı bir sonraki adımda bağlanacak.", "Tamam");
         }
 
         private async void BtnSyncReadyScans_Clicked(object? sender, EventArgs e)
         {
-            // Gönderime hazır (Solved) kayıtları API'ye aktarma işlemi buraya eklenecek
             await DisplayAlert("Bilgi", "Toplu gönderim işlemi bir sonraki adımda bağlanacak.", "Tamam");
         }
 
         private async void BtnSaveOmrToApi_Clicked(object? sender, EventArgs e)
         {
-            // Son okunan formdaki manuel düzenlemeleri güncelleme işlemi buraya eklenecek
-            await DisplayAlert("Bilgi", "Hızlı güncelleme işlemi buraya eklenecek.", "Tamam");
+            if (_lastScan is null)
+            {
+                await DisplayAlert("Uyarı", "Güncellenecek okutulmuş bir optik form bulunmuyor.", "Tamam");
+                return;
+            }
+
+            string studentNo = EntStudentNo.Text?.Trim() ?? string.Empty;
+            string booklet = PckBooklet.SelectedItem as string ?? "?";
+            string answers = (EdtMarkedAnswers.Text ?? string.Empty)
+                .Replace(" ", string.Empty)
+                .Replace("\r", string.Empty)
+                .Replace("\n", string.Empty)
+                .ToUpperInvariant();
+
+            bool hasInvalidAnswerChar = answers.Any(ch => ch is not ('A' or 'B' or 'C' or 'D' or 'E' or '_' or '?'));
+            if (hasInvalidAnswerChar)
+            {
+                await DisplayAlert(
+                    "Geçersiz Karakter",
+                    "Cevap dizisinde yalnızca A, B, C, D, E, '_' (boş) ve '?' (şüpheli) karakterleri kullanılabilir.",
+                    "Tamam");
+                return;
+            }
+
+            _lastScan.StudentNo = studentNo;
+            _lastScan.BookletType = booklet;
+            _lastScan.Answers = answers;
+            _lastScan.Warnings = BuildValidationMessages(_lastScan);
+
+            try
+            {
+                await _scanStore.UpdateAsync(_lastScan);
+                DisplayScanOnForm(_lastScan);
+                await RefreshQueueCountsAsync();
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Kayıt Hatası", $"Güncelleme kaydedilemedi: {ex.Message}", "Tamam");
+            }
         }
     }
 }

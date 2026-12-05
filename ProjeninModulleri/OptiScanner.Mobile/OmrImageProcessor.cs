@@ -59,8 +59,7 @@ namespace OptiScanner.Mobile
 
             for (int col = 0; col < 5; col++)
             {
-                int selectedDigit = -1;
-                double maxRatio = 0;
+                List<int> markedDigits = new List<int>();
                 int cx = (int)Math.Round(startX_Stu + (col * stepX_Stu));
 
                 for (int row = 0; row < 10; row++)
@@ -72,23 +71,35 @@ namespace OptiScanner.Mobile
 
                     double fillRatio = CalculateBubbleFillRatio(alignedPixels, targetWidth, targetHeight, cx, cy, 7);
 
-                    // %35 eşiğini geçen en koyu satırı seç
-                    if (fillRatio > 0.35 && fillRatio > maxRatio)
+                    if (fillRatio > 0.35)
                     {
-                        maxRatio = fillRatio;
-                        selectedDigit = row;
+                        markedDigits.Add(row);
                     }
                 }
 
-                if (selectedDigit != -1)
+                if (markedDigits.Count == 1)
                 {
+                    int selectedDigit = markedDigits[0];
                     studentNoBuilder.Append(selectedDigit);
                     int markedY = (int)Math.Round(startY_Stu + (selectedDigit * stepY_Stu));
                     DrawMarker(canvas, cx, markedY, 10, SKColors.LimeGreen);
                 }
+                else if (markedDigits.Count > 1)
+                {
+                    studentNoBuilder.Append('?');
+                    result.SuspiciousCount++;
+                    result.Warnings.Add($"Öğrenci No {col + 1}. hane: Çift işaretleme tespit edildi.");
+                    foreach (int digit in markedDigits)
+                    {
+                        int markedY = (int)Math.Round(startY_Stu + (digit * stepY_Stu));
+                        DrawMarker(canvas, cx, markedY, 10, SKColors.Red);
+                    }
+                }
                 else
                 {
                     studentNoBuilder.Append('?');
+                    result.SuspiciousCount++;
+                    result.Warnings.Add($"Öğrenci No {col + 1}. hane okunamadı.");
                 }
             }
 
@@ -108,21 +119,31 @@ namespace OptiScanner.Mobile
 
             double ratioA = CalculateBubbleFillRatio(alignedPixels, targetWidth, targetHeight, bookletA_X, bookletA_Y, 8);
             double ratioB = CalculateBubbleFillRatio(alignedPixels, targetWidth, targetHeight, bookletB_X, bookletB_Y, 8);
+            bool isMarkedA = ratioA > 0.35;
+            bool isMarkedB = ratioB > 0.35;
 
-            if (ratioB > 0.35 && ratioB > ratioA)
+            if (isMarkedA && isMarkedB)
+            {
+                result.ReadBooklet = "?";
+                result.Warnings.Add("Kitapçık türünde çift işaretleme tespit edildi.");
+                result.SuspiciousCount++;
+                DrawMarker(canvas, bookletA_X, bookletA_Y, 11, SKColors.Red);
+                DrawMarker(canvas, bookletB_X, bookletB_Y, 11, SKColors.Red);
+            }
+            else if (isMarkedB)
             {
                 result.ReadBooklet = "B";
                 DrawMarker(canvas, bookletB_X, bookletB_Y, 11, SKColors.LimeGreen);
             }
-            else if (ratioA > 0.35)
+            else if (isMarkedA)
             {
                 result.ReadBooklet = "A";
                 DrawMarker(canvas, bookletA_X, bookletA_Y, 11, SKColors.LimeGreen);
             }
             else
             {
-                result.ReadBooklet = "A";
-                result.Warnings.Add("Kitapçık türü okunamadı, varsayılan A seçildi.");
+                result.ReadBooklet = "?";
+                result.Warnings.Add("Kitapçık türü okunamadı.");
                 result.SuspiciousCount++;
             }
 
