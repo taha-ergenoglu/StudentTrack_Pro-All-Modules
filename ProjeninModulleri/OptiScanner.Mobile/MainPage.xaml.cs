@@ -1,4 +1,5 @@
 ﻿using OptiScanner.Mobile.Models;
+using OptiScanner.Mobile.Pages;
 using OptiScanner.Mobile.Services;
 
 namespace OptiScanner.Mobile
@@ -80,7 +81,7 @@ namespace OptiScanner.Mobile
 
                 List<string> messages = scan.Warnings.Count > 0
                     ? scan.Warnings
-                    : BuildValidationMessages(scan);
+                    : OmrScanValidator.BuildValidationWarnings(scan);
 
                 LblWarningText.Text = string.Join(Environment.NewLine, messages);
                 BrdWarning.IsVisible = messages.Count > 0;
@@ -103,24 +104,6 @@ namespace OptiScanner.Mobile
             LblLastScanStatus.TextColor = Color.FromArgb("#90CAF9");
             LblWarningText.Text = string.Empty;
             BrdWarning.IsVisible = false;
-        }
-
-        private static List<string> BuildValidationMessages(PendingOpticalScan scan)
-        {
-            var messages = new List<string>();
-
-            if (scan.InvalidStudentNo)
-                messages.Add("Öğrenci numarası 5 haneli rakam olmalıdır.");
-
-            if (scan.InvalidBooklet)
-                messages.Add("Kitapçık türü (A veya B) seçilmelidir.");
-
-            if (string.IsNullOrWhiteSpace(scan.Answers))
-                messages.Add("Cevap dizisi boş olamaz.");
-            else if (scan.UnresolvedQuestionCount > 0)
-                messages.Add($"Cevaplarda {scan.UnresolvedQuestionCount} adet şüpheli ('?') işaretleme bulunuyor.");
-
-            return messages;
         }
 
         private async void BtnRefreshLists_Clicked(object? sender, EventArgs e)
@@ -314,7 +297,22 @@ namespace OptiScanner.Mobile
 
         private async void BtnOpenPendingScans_Clicked(object? sender, EventArgs e)
         {
-            await DisplayAlert("Bilgi", "Askıdakiler ekranı bir sonraki adımda bağlanacak.", "Tamam");
+            if (_isProcessing)
+                return;
+
+            _isProcessing = true;
+            try
+            {
+                await Shell.Current.GoToAsync(nameof(PendingScansPage));
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Yönlendirme Hatası", ex.Message, "Tamam");
+            }
+            finally
+            {
+                _isProcessing = false;
+            }
         }
 
         private async void BtnSyncReadyScans_Clicked(object? sender, EventArgs e)
@@ -330,20 +328,15 @@ namespace OptiScanner.Mobile
                 return;
             }
 
-            string studentNo = EntStudentNo.Text?.Trim() ?? string.Empty;
-            string booklet = PckBooklet.SelectedItem as string ?? "?";
-            string answers = (EdtMarkedAnswers.Text ?? string.Empty)
-                .Replace(" ", string.Empty)
-                .Replace("\r", string.Empty)
-                .Replace("\n", string.Empty)
-                .ToUpperInvariant();
+            string studentNo = OmrScanValidator.NormalizeStudentNo(EntStudentNo.Text);
+            string booklet = OmrScanValidator.NormalizeBooklet(PckBooklet.SelectedItem as string);
+            string answers = OmrScanValidator.NormalizeAnswers(EdtMarkedAnswers.Text);
 
-            bool hasInvalidAnswerChar = answers.Any(ch => ch is not ('A' or 'B' or 'C' or 'D' or 'E' or '_' or '?'));
-            if (hasInvalidAnswerChar)
+            if (OmrScanValidator.TryFindInvalidAnswerChar(answers, out char invalidChar))
             {
                 await DisplayAlert(
                     "Geçersiz Karakter",
-                    "Cevap dizisinde yalnızca A, B, C, D, E, '_' (boş) ve '?' (şüpheli) karakterleri kullanılabilir.",
+                    $"Cevap dizisinde geçersiz '{invalidChar}' karakteri bulundu. Yalnızca A, B, C, D, E, '_' (boş) ve '?' (şüpheli) karakterleri kullanılabilir.",
                     "Tamam");
                 return;
             }
@@ -351,7 +344,7 @@ namespace OptiScanner.Mobile
             _lastScan.StudentNo = studentNo;
             _lastScan.BookletType = booklet;
             _lastScan.Answers = answers;
-            _lastScan.Warnings = BuildValidationMessages(_lastScan);
+            _lastScan.Warnings = OmrScanValidator.BuildValidationWarnings(_lastScan);
 
             try
             {

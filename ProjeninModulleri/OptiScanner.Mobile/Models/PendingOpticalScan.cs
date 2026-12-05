@@ -58,5 +58,45 @@ namespace OptiScanner.Mobile.Models
         [JsonIgnore]
         public string SummaryText =>
             $"Öğrenci: {(string.IsNullOrWhiteSpace(StudentNo) ? "Belirsiz" : StudentNo)} | Kitapçık: {(InvalidBooklet ? "?" : BookletType)} | Şüpheli Soru: {UnresolvedQuestionCount}";
+
+        [JsonIgnore]
+        public string DisplayStudentNo =>
+            InvalidStudentNo
+                ? (string.IsNullOrWhiteSpace(StudentNo) ? "Okunamadı" : $"{StudentNo} (Hatalı)")
+                : StudentNo!;
+
+        [JsonIgnore]
+        public string DisplayBooklet =>
+            InvalidBooklet ? "Belirsiz (?)" : $"{BookletType} Kitapçığı";
+
+        [JsonIgnore]
+        public string FormattedScanDate =>
+            ScanDate.ToString("dd.MM.yyyy HH:mm");
+
+        [JsonIgnore]
+        public string ExamBadgeText =>
+            $"Sınav #{ExamId}";
+
+        [JsonIgnore]
+        public string IssueBadgeText =>
+            UnresolvedQuestionCount > 0
+                ? $"{UnresolvedQuestionCount} Şüpheli Şık"
+                : (InvalidStudentNo ? "Öğrenci No Hatalı" : "Kitapçık Belirsiz");
+
+        [JsonIgnore]
+        public string PrimaryWarningText
+        {
+            get
+            {
+                if (Warnings is { Count: > 0 })
+                {
+                    return Warnings.Count == 1
+                        ? Warnings[0]
+                        : $"{Warnings[0]} (+{Warnings.Count - 1} uyarı daha)";
+                }
+
+                return SummaryText;
+            }
+        }
     }
 }

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:OptiScanner.Mobile.Models"
+             x:Class="OptiScanner.Mobile.Pages.PendingScansPage"
+             Title="Askıda Kalan Formlar"
+             BackgroundColor="#121212">
+
+    <Grid RowDefinitions="Auto,*" Padding="16,14" RowSpacing="14">
+
+        <!-- ÜST ÖZET KARTI -->
+        <Border Grid.Row="0"
+                BackgroundColor="#1E1E1E"
+                Stroke="#333333"
+                StrokeShape="RoundRectangle 10"
+                Padding="14,12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Grid.Column="0" Spacing="3" VerticalOptions="Center">
+                    <Label Text="İnceleme Bekleyen Optik Formlar"
+                           TextColor="#90CAF9"
+                           FontSize="16"
+                           FontAttributes="Bold" />
+                    <Label Text="Şüpheli alanları düzelterek gönderim kuyruğuna aktarabilirsiniz."
+                           TextColor="#9E9E9E"
+                           FontSize="12" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="1"
+                        BackgroundColor="#2A1D19"
+                        Stroke="#FF7043"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="12,6"
+                        VerticalOptions="Center">
+                    <Label x:Name="LblTotalPending"
+                           Text="0 Kayıt"
+                           TextColor="#FFAB91"
+                           FontSize="13"
+                           FontAttributes="Bold" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ASKIDAKİ KAYITLAR LİSTESİ -->
+        <CollectionView x:Name="CvPendingScans"
+                        Grid.Row="1"
+                        SelectionMode="None">
+
+            <CollectionView.EmptyView>
+                <Grid Padding="20">
+                    <Border BackgroundColor="#1E1E1E"
+                            Stroke="#2E4A32"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="24"
+                            VerticalOptions="Center"
+                            HorizontalOptions="Fill">
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                            <Label Text="Askıda bekleyen optik form bulunmuyor"
+                                   TextColor="#A5D6A7"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="Tüm şüpheli kağıtlar doğrulandı veya henüz hatalı bir okuma kaydı oluşmadı."
+                                   TextColor="#9E9E9E"
+                                   FontSize="13"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:PendingOpticalScan">
+                    <Border BackgroundColor="#1E1E1E"
+                            Stroke="#333333"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="14"
+                            Margin="0,0,0,12">
+                        <VerticalStackLayout Spacing="10">
+
+                            <!-- Üst Bilgi: Öğrenci No, Sınav Rozeti ve Sorun Rozeti -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                                    <Label Text="Öğrenci:"
+                                           TextColor="#9E9E9E"
+                                           FontSize="13"
+                                           VerticalOptions="Center" />
+                                    <Label Text="{Binding DisplayStudentNo}"
+                                           TextColor="White"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           VerticalOptions="Center" />
+                                    <Border BackgroundColor="#232D36"
+                                            Stroke="#37474F"
+                                            StrokeShape="RoundRectangle 6"
+                                            Padding="8,2"
+                                            VerticalOptions="Center">
+                                        <Label Text="{Binding ExamBadgeText}"
+                                               TextColor="#90CAF9"
+                                               FontSize="11"
+                                               FontAttributes="Bold" />
+                                    </Border>
+                                </HorizontalStackLayout>
+
+                                <Border Grid.Column="1"
+                                        BackgroundColor="#2A1D19"
+                                        Stroke="#FF7043"
+                                        StrokeShape="RoundRectangle 6"
+                                        Padding="8,3"
+                                        VerticalOptions="Center">
+                                    <Label Text="{Binding IssueBadgeText}"
+                                           TextColor="#FFAB91"
+                                           FontSize="11"
+                                           FontAttributes="Bold" />
+                                </Border>
+                            </Grid>
+
+                            <!-- Orta Bilgi: Kitapçık ve Tarih -->
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="{Binding DisplayBooklet}"
+                                       TextColor="#CCCCCC"
+                                       FontSize="13" />
+                                <Label Text="•"
+                                       TextColor="#666666"
+                                       FontSize="13" />
+                                <Label Text="{Binding FormattedScanDate}"
+                                       TextColor="#888888"
+                                       FontSize="12"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+
+                            <!-- Uyarı Özeti -->
+                            <Border BackgroundColor="#241915"
+                                    Stroke="#4E342E"
+                                    StrokeShape="RoundRectangle 6"
+                                    Padding="10,7">
+                                <Label Text="{Binding PrimaryWarningText}"
+                                       TextColor="#FFCCBC"
+                                       FontSize="12"
+                                       LineBreakMode="TailTruncation"
+                                       MaxLines="1" />
+                            </Border>
+
+                            <!-- Aksiyon Butonları -->
+                            <Grid ColumnDefinitions="2*,*" ColumnSpacing="10" Margin="0,2,0,0">
+                                <Button Grid.Column="0"
+                                        Text="İncele ve Düzenle"
+                                        BackgroundColor="#E65100"
+                                        TextColor="White"
+                                        FontAttributes="Bold"
+                                        HeightRequest="40"
+                                        CommandParameter="{Binding .}"
+                                        Clicked="BtnInspect_Clicked" />
+
+                                <Button Grid.Column="1"
+                                        Text="Sil"
+                                        BackgroundColor="#2C1B1E"
+                                        BorderColor="#EF5350"
+                                        BorderWidth="1"
+                                        TextColor="#EF9A9A"
+                                        FontAttributes="Bold"
+                                        HeightRequest="40"
+                                        CommandParameter="{Binding .}"
+                                        Clicked="BtnDelete_Clicked" />
+                            </Grid>
+
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+    </Grid>
+</ContentPage>
