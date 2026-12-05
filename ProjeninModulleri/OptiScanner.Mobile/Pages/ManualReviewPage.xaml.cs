@@ -261,6 +261,17 @@ namespace OptiScanner.Mobile.Pages
                 if (!saveAsPending)
                     return;
             }
+            else
+            {
+                bool confirmApproval = await DisplayAlert(
+                    "Doğrulamayı Onayla",
+                    $"Öğrenci No: {studentNo} | Kitapçık: {booklet}\nToplam Cevap: {answers.Length}\n\nBu optik form 'Gönderime Hazır' olarak kaydedilecek. Onaylıyor musunuz?",
+                    "Onayla ve Kaydet",
+                    "Vazgeç");
+
+                if (!confirmApproval)
+                    return;
+            }
 
             _isBusy = true;
             try
