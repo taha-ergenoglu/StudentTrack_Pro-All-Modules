@@ -76,8 +76,8 @@ namespace OptiScanner.Mobile
 
             if (scan.SituationStatus == ScanStatus.Pending)
             {
-                LblLastScanStatus.Text = "Durum: Manuel kontrol gerekiyor (Askıda)";
-                LblLastScanStatus.TextColor = Color.FromArgb("#FFAB91");
+                LblLastScanStatus.Text = "Manuel kontrol gerekiyor";
+                LblLastScanStatus.TextColor = Color.FromArgb("#8C4A0E");
 
                 List<string> messages = scan.Warnings.Count > 0
                     ? scan.Warnings
@@ -88,8 +88,8 @@ namespace OptiScanner.Mobile
             }
             else
             {
-                LblLastScanStatus.Text = "Durum: Okuma başarılı — Gönderime hazır";
-                LblLastScanStatus.TextColor = Color.FromArgb("#A5D6A7");
+                LblLastScanStatus.Text = "Doğrulandı — Gönderime hazır";
+                LblLastScanStatus.TextColor = Color.FromArgb("#1B5E3F");
                 LblWarningText.Text = string.Empty;
                 BrdWarning.IsVisible = false;
             }
@@ -101,7 +101,7 @@ namespace OptiScanner.Mobile
             PckBooklet.SelectedItem = null;
             EdtMarkedAnswers.Text = string.Empty;
             LblLastScanStatus.Text = "Durum: Bekleniyor";
-            LblLastScanStatus.TextColor = Color.FromArgb("#90CAF9");
+            LblLastScanStatus.TextColor = Color.FromArgb("#526071");
             LblWarningText.Text = string.Empty;
             BrdWarning.IsVisible = false;
         }

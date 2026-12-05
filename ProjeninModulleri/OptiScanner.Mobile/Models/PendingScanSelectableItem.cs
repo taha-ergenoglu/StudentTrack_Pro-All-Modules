@@ -9,10 +9,10 @@ namespace OptiScanner.Mobile.Models
     /// </summary>
     public sealed class PendingScanSelectableItem : INotifyPropertyChanged
     {
-        private static readonly Color DefaultCardBackground = Color.FromArgb("#1E1E1E");
-        private static readonly Color SelectedCardBackground = Color.FromArgb("#261D1A");
-        private static readonly Color DefaultCardStroke = Color.FromArgb("#333333");
-        private static readonly Color SelectedCardStroke = Color.FromArgb("#FF7043");
+        private static readonly Color DefaultCardBackground = Color.FromArgb("#FFFFFF");
+        private static readonly Color SelectedCardBackground = Color.FromArgb("#F1F6FB");
+        private static readonly Color DefaultCardStroke = Color.FromArgb("#DCE3EC");
+        private static readonly Color SelectedCardStroke = Color.FromArgb("#2B5B84");
 
         private readonly Action? _onSelectionChanged;
         private bool _isSelected;
@@ -28,11 +28,9 @@ namespace OptiScanner.Mobile.Models
 
         public Guid Id => Scan.Id;
         public string DisplayStudentNo => Scan.DisplayStudentNo;
-        public string ExamBadgeText => Scan.ExamBadgeText;
         public string IssueBadgeText => Scan.IssueBadgeText;
-        public string DisplayBooklet => Scan.DisplayBooklet;
-        public string FormattedScanDate => Scan.FormattedScanDate;
         public string PrimaryWarningText => Scan.PrimaryWarningText;
+        public string MetadataLine => $"{Scan.DisplayBooklet}  ·  {Scan.ExamBadgeText}  ·  {Scan.FormattedScanDate}";
 
         public bool IsSelected
         {
@@ -52,9 +50,6 @@ namespace OptiScanner.Mobile.Models
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        /// <summary>
-        /// Toplu seçim işlemlerinde üst çubuğu her öğede tekrar hesaplamadan yalnızca kart görünümünü günceller.
-        /// </summary>
         public void SetSelectedSilent(bool isSelected)
         {
             if (_isSelected == isSelected)

@@ -4,10 +4,14 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:OptiScanner.Mobile"
-    Title="OptiScanner.Mobile">
+    Shell.BackgroundColor="#FFFFFF"
+    Shell.ForegroundColor="#1E293B"
+    Shell.TitleColor="#1E293B"
+    Shell.NavBarHasShadow="False"
+    Title="OptiScanner">
 
     <ShellContent
-        Title="Home"
+        Title="OptiScanner"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
 

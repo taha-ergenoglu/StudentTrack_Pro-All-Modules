@@ -169,28 +169,28 @@ namespace OptiScanner.Mobile.Pages
 
             LblQuestionCounter.Text = $"{totalQuestions} soru • {unresolvedCount} şüpheli";
             LblQuestionCounter.TextColor = unresolvedCount == 0
-                ? Color.FromArgb("#A5D6A7")
-                : Color.FromArgb("#FFAB91");
+                ? Color.FromArgb("#1B5E3F")
+                : Color.FromArgb("#8C4A0E");
 
             bool hasInvalidChar = OmrScanValidator.TryFindInvalidAnswerChar(draft.Answers ?? string.Empty, out char badChar);
             bool isReady = draft.CanBeApproved && !hasInvalidChar;
 
             if (isReady)
             {
-                BrdLiveStatus.BackgroundColor = Color.FromArgb("#1B2E1E");
-                BrdLiveStatus.Stroke = Color.FromArgb("#4CAF50");
+                BrdLiveStatus.BackgroundColor = Color.FromArgb("#EFF8F3");
+                BrdLiveStatus.Stroke = Color.FromArgb("#BFE0CE");
                 LblLiveStatus.Text = "Gönderime Hazır";
-                LblLiveStatus.TextColor = Color.FromArgb("#A5D6A7");
+                LblLiveStatus.TextColor = Color.FromArgb("#1B5E3F");
 
                 BrdWarnings.IsVisible = false;
                 LblWarnings.Text = string.Empty;
             }
             else
             {
-                BrdLiveStatus.BackgroundColor = Color.FromArgb("#2A1D19");
-                BrdLiveStatus.Stroke = Color.FromArgb("#FF7043");
+                BrdLiveStatus.BackgroundColor = Color.FromArgb("#FEF7EA");
+                BrdLiveStatus.Stroke = Color.FromArgb("#F2D194");
                 LblLiveStatus.Text = "Eksik / Şüpheli Alan Var";
-                LblLiveStatus.TextColor = Color.FromArgb("#FFAB91");
+                LblLiveStatus.TextColor = Color.FromArgb("#8C4A0E");
 
                 List<string> warnings = preferOriginalWarnings && _currentScan is { Warnings.Count: > 0 }
                     ? new List<string>(_currentScan.Warnings)

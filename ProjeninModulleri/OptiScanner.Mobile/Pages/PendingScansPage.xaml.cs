@@ -74,7 +74,7 @@ namespace OptiScanner.Mobile.Pages
             if (selectedCount > 0)
             {
                 LblSelectionStatus.Text = $"{selectedCount} kart seçildi";
-                LblSelectionStatus.TextColor = Color.FromArgb("#FFAB91");
+                LblSelectionStatus.TextColor = Color.FromArgb("#2B5B84");
                 BtnDeleteSelected.Text = $"Seçilenleri Sil ({selectedCount})";
                 BtnDeleteSelected.IsEnabled = true;
                 BtnDeleteSelected.Opacity = 1.0;
@@ -82,10 +82,10 @@ namespace OptiScanner.Mobile.Pages
             else
             {
                 LblSelectionStatus.Text = "Kart seçilmedi";
-                LblSelectionStatus.TextColor = Color.FromArgb("#9E9E9E");
+                LblSelectionStatus.TextColor = Color.FromArgb("#64748B");
                 BtnDeleteSelected.Text = "Seçilenleri Sil";
                 BtnDeleteSelected.IsEnabled = false;
-                BtnDeleteSelected.Opacity = 0.45;
+                BtnDeleteSelected.Opacity = 0.5;
             }
         }
 

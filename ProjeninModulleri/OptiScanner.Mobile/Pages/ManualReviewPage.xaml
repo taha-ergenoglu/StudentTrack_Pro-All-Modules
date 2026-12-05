@@ -3,38 +3,38 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="OptiScanner.Mobile.Pages.ManualReviewPage"
              Title="Optik Form İnceleme"
-             BackgroundColor="#121212">
+             BackgroundColor="#F3F5F8">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16,14" Spacing="14">
+        <VerticalStackLayout Padding="18,16" Spacing="16" MaximumWidthRequest="860">
 
             <!-- ÜST BİLGİ VE CANLI DURUM KARTI -->
-            <Border BackgroundColor="#1E1E1E"
-                    Stroke="#333333"
+            <Border BackgroundColor="#FFFFFF"
+                    Stroke="#DCE3EC"
                     StrokeShape="RoundRectangle 10"
-                    Padding="14,12">
+                    Padding="16,14">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                    <VerticalStackLayout Grid.Column="0" Spacing="3" VerticalOptions="Center">
+                    <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
                         <Label x:Name="LblHeaderMeta"
                                Text="Sınav #- • Tarama bilgisi yükleniyor..."
-                               TextColor="#90CAF9"
-                               FontSize="14"
+                               TextColor="#1E293B"
+                               FontSize="15"
                                FontAttributes="Bold" />
-                        <Label Text="Görseli kontrol ederek şüpheli alanları düzeltin."
-                               TextColor="#9E9E9E"
+                        <Label Text="Görseli kontrol ederek şüpheli veya eksik alanları düzeltin."
+                               TextColor="#526071"
                                FontSize="12" />
                     </VerticalStackLayout>
 
                     <Border x:Name="BrdLiveStatus"
                             Grid.Column="1"
-                            BackgroundColor="#2A1D19"
-                            Stroke="#FF7043"
+                            BackgroundColor="#FEF7EA"
+                            Stroke="#F2D194"
                             StrokeShape="RoundRectangle 8"
                             Padding="10,6"
                             VerticalOptions="Center">
                         <Label x:Name="LblLiveStatus"
                                Text="Kontrol Bekliyor"
-                               TextColor="#FFAB91"
+                               TextColor="#8C4A0E"
                                FontSize="12"
                                FontAttributes="Bold" />
                     </Border>
@@ -42,15 +42,15 @@
             </Border>
 
             <!-- 1. BÖLÜM: DOĞRULAMA GÖRSELİ VE YAKINLAŞTIRMA -->
-            <Border BackgroundColor="#1E1E1E"
-                    Stroke="#333333"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="14">
-                <VerticalStackLayout Spacing="10">
+            <Border BackgroundColor="#FFFFFF"
+                    Stroke="#DCE3EC"
+                    StrokeShape="RoundRectangle 10"
+                    Padding="16">
+                <VerticalStackLayout Spacing="12">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Grid.Column="0"
                                Text="1. İşaretlenmiş Optik Form Görseli"
-                               TextColor="#90CAF9"
+                               TextColor="#1E293B"
                                FontSize="15"
                                FontAttributes="Bold"
                                VerticalOptions="Center" />
@@ -61,8 +61,10 @@
                                     WidthRequest="38"
                                     HeightRequest="34"
                                     Padding="0"
-                                    BackgroundColor="#2C2C2C"
-                                    TextColor="#E0E0E0"
+                                    BackgroundColor="#EDF2F7"
+                                    BorderColor="#CBD5E1"
+                                    BorderWidth="1"
+                                    TextColor="#1E293B"
                                     FontAttributes="Bold"
                                     Clicked="BtnZoomOut_Clicked" />
 
@@ -71,8 +73,10 @@
                                     MinimumWidthRequest="58"
                                     HeightRequest="34"
                                     Padding="8,0"
-                                    BackgroundColor="#232D36"
-                                    TextColor="#90CAF9"
+                                    BackgroundColor="#EBF3FA"
+                                    BorderColor="#BFD4E8"
+                                    BorderWidth="1"
+                                    TextColor="#2B5B84"
                                     FontSize="12"
                                     FontAttributes="Bold"
                                     Clicked="BtnZoomReset_Clicked" />
@@ -82,16 +86,18 @@
                                     WidthRequest="38"
                                     HeightRequest="34"
                                     Padding="0"
-                                    BackgroundColor="#2C2C2C"
-                                    TextColor="#E0E0E0"
+                                    BackgroundColor="#EDF2F7"
+                                    BorderColor="#CBD5E1"
+                                    BorderWidth="1"
+                                    TextColor="#1E293B"
                                     FontAttributes="Bold"
                                     Clicked="BtnZoomIn_Clicked" />
                         </HorizontalStackLayout>
                     </Grid>
 
-                    <Border Stroke="#2E2E2E"
+                    <Border Stroke="#CBD5E1"
                             StrokeThickness="1"
-                            BackgroundColor="#0A0A0A"
+                            BackgroundColor="#E9EEF4"
                             StrokeShape="RoundRectangle 8"
                             HeightRequest="340">
                         <Grid>
@@ -105,7 +111,7 @@
 
                             <Label x:Name="LblNoImage"
                                    Text="Bu kayıt için kaydedilmiş optik form görseli bulunmuyor."
-                                   TextColor="#757575"
+                                   TextColor="#526071"
                                    FontSize="13"
                                    Padding="24"
                                    HorizontalOptions="Center"
@@ -118,62 +124,72 @@
             </Border>
 
             <!-- 2. BÖLÜM: TESPİT EDİLEN UYARILAR VE MANUEL DÜZELTME -->
-            <Border BackgroundColor="#1E1E1E"
-                    Stroke="#333333"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="14">
-                <VerticalStackLayout Spacing="12">
+            <Border BackgroundColor="#FFFFFF"
+                    Stroke="#DCE3EC"
+                    StrokeShape="RoundRectangle 10"
+                    Padding="16">
+                <VerticalStackLayout Spacing="14">
                     <Label Text="2. Manuel Doğrulama ve Düzeltme"
-                           TextColor="#FFB74D"
+                           TextColor="#1E293B"
                            FontSize="15"
                            FontAttributes="Bold" />
 
                     <!-- Aktif Uyarılar Kutusu -->
                     <Border x:Name="BrdWarnings"
-                            BackgroundColor="#2A1D19"
-                            Stroke="#FF7043"
+                            BackgroundColor="#FEF7EA"
+                            Stroke="#F2D194"
                             StrokeShape="RoundRectangle 8"
                             Padding="12,10"
                             IsVisible="False">
                         <Label x:Name="LblWarnings"
-                               TextColor="#FFCCBC"
+                               TextColor="#7A3E0A"
                                FontSize="13"
-                               LineHeight="1.2" />
+                               LineHeight="1.25" />
                     </Border>
 
                     <!-- Öğrenci No ve Kitapçık -->
-                    <Grid ColumnDefinitions="2*,1*" ColumnSpacing="10">
+                    <Grid ColumnDefinitions="2*,1*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="5">
                             <Label Text="Öğrenci Numarası (5 Hane)"
-                                   TextColor="#CCCCCC"
+                                   TextColor="#334155"
                                    FontSize="13" />
-                            <Entry x:Name="EntStudentNo"
-                                   Placeholder="Örn: 10001"
-                                   Keyboard="Numeric"
-                                   MaxLength="5"
-                                   TextColor="White"
-                                   PlaceholderColor="#777777"
-                                   BackgroundColor="#2C2C2C"
-                                   TextChanged="OnFormInputChanged" />
+                            <Border Stroke="#CBD5E1"
+                                    BackgroundColor="#F8FAFC"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="8,0">
+                                <Entry x:Name="EntStudentNo"
+                                       Placeholder="Örn: 10001"
+                                       Keyboard="Numeric"
+                                       MaxLength="5"
+                                       TextColor="#1E293B"
+                                       PlaceholderColor="#94A3B8"
+                                       BackgroundColor="Transparent"
+                                       TextChanged="OnFormInputChanged" />
+                            </Border>
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Grid.Column="1" Spacing="5">
                             <Label Text="Kitapçık"
-                                   TextColor="#CCCCCC"
+                                   TextColor="#334155"
                                    FontSize="13" />
-                            <Picker x:Name="PckBooklet"
-                                    Title="Seçiniz"
-                                    TextColor="White"
-                                    TitleColor="#777777"
-                                    BackgroundColor="#2C2C2C"
-                                    SelectedIndexChanged="OnBookletChanged">
-                                <Picker.ItemsSource>
-                                    <x:Array Type="{x:Type x:String}">
-                                        <x:String>A</x:String>
-                                        <x:String>B</x:String>
-                                    </x:Array>
-                                </Picker.ItemsSource>
-                            </Picker>
+                            <Border Stroke="#CBD5E1"
+                                    BackgroundColor="#F8FAFC"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="8,0">
+                                <Picker x:Name="PckBooklet"
+                                        Title="Seçiniz"
+                                        TextColor="#1E293B"
+                                        TitleColor="#94A3B8"
+                                        BackgroundColor="Transparent"
+                                        SelectedIndexChanged="OnBookletChanged">
+                                    <Picker.ItemsSource>
+                                        <x:Array Type="{x:Type x:String}">
+                                            <x:String>A</x:String>
+                                            <x:String>B</x:String>
+                                        </x:Array>
+                                    </Picker.ItemsSource>
+                                </Picker>
+                            </Border>
                         </VerticalStackLayout>
                     </Grid>
 
@@ -182,50 +198,55 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <Label Grid.Column="0"
                                    Text="Cevap Dizisi (Boş: '_', Şüpheli: '?')"
-                                   TextColor="#CCCCCC"
+                                   TextColor="#334155"
                                    FontSize="13"
                                    VerticalOptions="Center" />
                             <Label x:Name="LblQuestionCounter"
                                    Grid.Column="1"
                                    Text="0 soru • 0 şüpheli"
-                                   TextColor="#90CAF9"
+                                   TextColor="#526071"
                                    FontSize="12"
                                    FontAttributes="Bold"
                                    VerticalOptions="Center" />
                         </Grid>
 
-                        <Editor x:Name="EdtMarkedAnswers"
-                                MinimumHeightRequest="100"
-                                AutoSize="TextChanges"
-                                FontFamily="Consolas"
-                                FontSize="16"
-                                TextColor="#81C784"
-                                PlaceholderColor="#777777"
-                                BackgroundColor="#2C2C2C"
-                                Placeholder="Okunan cevaplar..."
-                                TextChanged="OnFormInputChanged" />
+                        <Border Stroke="#CBD5E1"
+                                BackgroundColor="#F8FAFC"
+                                StrokeShape="RoundRectangle 8"
+                                Padding="8,4">
+                            <Editor x:Name="EdtMarkedAnswers"
+                                    MinimumHeightRequest="96"
+                                    AutoSize="TextChanges"
+                                    FontFamily="Consolas"
+                                    FontSize="15"
+                                    TextColor="#1E293B"
+                                    PlaceholderColor="#94A3B8"
+                                    BackgroundColor="Transparent"
+                                    Placeholder="Okunan cevaplar..."
+                                    TextChanged="OnFormInputChanged" />
+                        </Border>
                     </VerticalStackLayout>
 
                     <!-- Aksiyon Butonları -->
-                    <Grid ColumnDefinitions="2*,1*" ColumnSpacing="10" Margin="0,4,0,0">
+                    <Grid ColumnDefinitions="2*,1*" ColumnSpacing="10" Margin="0,2,0,0">
                         <Button x:Name="BtnApproveAndSave"
                                 Grid.Column="0"
                                 Text="Doğrula ve Kaydet"
-                                BackgroundColor="#2E7D32"
-                                TextColor="White"
+                                BackgroundColor="#246B4B"
+                                TextColor="#FFFFFF"
                                 FontAttributes="Bold"
-                                HeightRequest="46"
+                                HeightRequest="44"
                                 Clicked="BtnApproveAndSave_Clicked" />
 
                         <Button x:Name="BtnDeleteRecord"
                                 Grid.Column="1"
                                 Text="Kaydı Sil"
-                                BackgroundColor="#2C1B1E"
-                                BorderColor="#EF5350"
+                                BackgroundColor="#FDF2F2"
+                                BorderColor="#EBC4C4"
                                 BorderWidth="1"
-                                TextColor="#EF9A9A"
+                                TextColor="#A83232"
                                 FontAttributes="Bold"
-                                HeightRequest="46"
+                                HeightRequest="44"
                                 Clicked="BtnDeleteRecord_Clicked" />
                     </Grid>
 
