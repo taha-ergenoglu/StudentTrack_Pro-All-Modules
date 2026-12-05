@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../OptiScanner.Mobile/OptiScanner.Mobile.csproj" Id="805e5e73-8814-4d64-b271-55e2637928a1" />
+  <Project Path="../StudentTrackingPro/StudentTrackingPro.API/StudentTrackingPro.API.csproj" />
+  <Project Path="OptiCenter/OptiCenter.csproj" />
+</Solution>

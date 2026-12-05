@@ -1,0 +1,239 @@
+﻿<Window x:Class="OptiCenter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="OptiCenter - Sınav ve Optik Yönetim Sistemi" Height="720" Width="1280"
+        WindowStartupLocation="CenterScreen"
+        Style="{StaticResource MaterialDesignWindow}">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- SOL NAVİGASYON MENÜSÜ -->
+        <materialDesign:Card Grid.Column="0" Background="{DynamicResource MaterialDesign.Brush.Primary}" 
+                             Foreground="White" UniformCornerRadius="0" VerticalAlignment="Stretch">
+            <StackPanel Margin="15,30,15,15">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,40">
+                    <materialDesign:PackIcon Kind="Scanner" Width="36" Height="36" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="OptiCenter" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Button x:Name="BtnNavExam" Content="Sınav &amp; Şablon Oluştur" Height="45" Margin="0,0,0,10" 
+                        HorizontalContentAlignment="Left" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White"
+                        Click="BtnNavExam_Click"/>
+                <Button x:Name="BtnNavInstitution" Content="Kurum &amp; Öğrenci Yönetimi" Height="45" Margin="0,0,0,10" 
+                        HorizontalContentAlignment="Left" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White"
+                        Click="BtnNavInstitution_Click"/>
+                <Button Content="Okunan Optik Verileri Görüntüle" Height="45" Margin="0,0,0,10" 
+                        HorizontalContentAlignment="Left" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White"/>
+                <Button Content="IRT &amp; BKT Analiz Raporları" Height="45" 
+                        HorizontalContentAlignment="Left" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White"/>
+            </StackPanel>
+        </materialDesign:Card>
+
+        <!-- SAĞ ANA ÇALIŞMA ALANI -->
+        <Grid Grid.Column="1" Margin="25">
+
+            <!-- ========================================================================= -->
+            <!-- EKRAN 1: SINAV VE CEVAP ANAHTARI TANIMLAMA (Varsayılan Açık)              -->
+            <!-- ========================================================================= -->
+            <Grid x:Name="ViewExamCreation" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Yeni Sınav ve Cevap Anahtarı Tanımlama" 
+                           FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+                <materialDesign:Card Grid.Row="1" Padding="20" Margin="0,0,0,20" UniformCornerRadius="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.2*"/>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="1.2*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <ComboBox x:Name="CmbExamType" Grid.Column="0" Margin="0,0,15,0"
+                                  materialDesign:HintAssist.Hint="Sınav Türü (Şablon)"
+                                  Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                                  SelectionChanged="CmbExamType_SelectionChanged">
+                            <ComboBoxItem Content="TYT"/>
+                            <ComboBoxItem Content="AYT"/>
+                            <ComboBoxItem Content="YDT"/>
+                            <ComboBoxItem Content="YÖKDİL"/>
+                            <ComboBoxItem Content="YDS"/>
+                            <ComboBoxItem Content="KPSS"/>
+                            <ComboBoxItem Content="LGS"/>
+                            <ComboBoxItem Content="Özel Sınav"/>
+                        </ComboBox>
+
+                        <TextBox x:Name="TxtExamName" Grid.Column="1" Margin="0,0,15,0"
+                                 materialDesign:HintAssist.Hint="Sınav Adı (Örn: Türkiye Geneli TYT-1)"
+                                 Style="{StaticResource MaterialDesignFloatingHintTextBox}"/>
+
+                        <TextBox x:Name="TxtQuestionCount" Grid.Column="2" Margin="0,0,15,0"
+                                 materialDesign:HintAssist.Hint="Soru Sayısı"
+                                 Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                                 PreviewTextInput="TxtQuestionCount_PreviewTextInput"/>
+
+                        <DatePicker x:Name="DpExamDate" Grid.Column="3" Margin="0,0,15,0"
+                                    materialDesign:HintAssist.Hint="Sınav Tarihi"
+                                    Style="{StaticResource MaterialDesignFloatingHintDatePicker}"/>
+
+                        <Button x:Name="BtnGenerateGrid" Grid.Column="4" Content="Şablonu Yükle" 
+                                Height="40" Click="BtnGenerateGrid_Click"/>
+                    </Grid>
+                </materialDesign:Card>
+
+                <materialDesign:Card Grid.Row="2" Padding="10" UniformCornerRadius="8">
+                    <DataGrid x:Name="DgAchievements" AutoGenerateColumns="False" CanUserAddRows="False"
+                              HeadersVisibility="All" GridLinesVisibility="All">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Ders Bloğu" Binding="{Binding SectionName}" Width="180" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="A Kitapçığı Soru No" Binding="{Binding QuestionNoA}" Width="140" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="B Kitapçığı Soru No" Binding="{Binding QuestionNoB, UpdateSourceTrigger=PropertyChanged}" Width="140"/>
+                            <DataGridComboBoxColumn x:Name="ColTrueAnswer" Header="Doğru Cevap" SelectedItemBinding="{Binding TrueAnswer}" Width="120"/>
+                            <DataGridTextColumn Header="Kazanım / Konu Açıklaması" Binding="{Binding AchievementString, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </materialDesign:Card>
+
+                <Grid Grid.Row="3" Margin="0,20,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <Button x:Name="BtnPasteExcel" Content="Panodan Yapıştır (Excel)" 
+                                Height="42" Margin="0,0,10,0" Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Click="BtnPasteExcel_Click"/>
+                        <Button x:Name="BtnCrossMatchB" Content="B Listesinden Otomatik Eşleştir" 
+                                Height="42" Margin="0,0,10,0" Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Click="BtnCrossMatchB_Click"/>
+                        <Button x:Name="BtnValidateMatrix" Content="Matrisi Kontrol Et" 
+                                Height="42" Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Click="BtnValidateMatrix_Click"/>
+                    </StackPanel>
+
+                    <TextBlock x:Name="TxtStatus" Grid.Column="1" VerticalAlignment="Center" 
+                               HorizontalAlignment="Right" Margin="0,0,20,0" FontWeight="SemiBold"/>
+
+                    <Button x:Name="BtnSaveExam" Grid.Column="2" Content="Sınavı ve Kazanımları Kaydet (API)" 
+                            Height="45" Width="260" FontSize="15" Click="BtnSaveExam_Click"/>
+                </Grid>
+            </Grid>
+
+            <!-- ========================================================================= -->
+            <!-- EKRAN 2: KURUM VE ÖĞRENCİ YÖNETİMİ (Başlangıçta Gizli)                    -->
+            <!-- ========================================================================= -->
+            <Grid x:Name="ViewInstitutionStudent" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Kurum ve Öğrenci Yönetimi" 
+                           FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <!-- Sol Taraf: Kurum ve Öğrenci Ekleme Kartları -->
+                        <ColumnDefinition Width="380"/>
+                        <!-- Sağ Taraf: Öğrenci Listesi Tablosu -->
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- SOL PANEL: VERİ GİRİŞ FORMLARI -->
+                    <StackPanel Grid.Column="0" Margin="0,0,20,0">
+
+                        <!-- 1. Kart: Yeni Kurum Ekle -->
+                        <materialDesign:Card Padding="20" Margin="0,0,0,20" UniformCornerRadius="8">
+                            <StackPanel>
+                                <TextBlock Text="1. Yeni Kurum Tanımla" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                                <TextBox x:Name="TxtInstitutionName" 
+                                         materialDesign:HintAssist.Hint="Kurum Adı (Örn: Gaziantep Fen Lisesi)"
+                                         Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                                         Margin="0,0,0,15"/>
+                                <Button x:Name="BtnAddInstitution" Content="Kurumu Kaydet" 
+                                        Height="40" Click="BtnAddInstitution_Click"/>
+                            </StackPanel>
+                        </materialDesign:Card>
+
+                        <!-- 2. Kart: Seçili Kuruma Öğrenci Ekle -->
+                        <materialDesign:Card Padding="20" UniformCornerRadius="8">
+                            <StackPanel>
+                                <TextBlock Text="2. Öğrenci Kaydı" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                                <ComboBox x:Name="CmbInstitutions" 
+                                          materialDesign:HintAssist.Hint="İşlem Yapılacak Kurumu Seçin"
+                                          Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                                          DisplayMemberPath="Name" SelectedValuePath="Id"
+                                          SelectionChanged="CmbInstitutions_SelectionChanged"
+                                          Margin="0,0,0,15"/>
+
+                                <TextBox x:Name="TxtStudentNo" 
+                                         materialDesign:HintAssist.Hint="Öğrenci Numarası (Örn: 1050)"
+                                         Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                                         Margin="0,0,0,15"/>
+
+                                <TextBox x:Name="TxtStudentName" 
+                                         materialDesign:HintAssist.Hint="Öğrenci Adı Soyadı"
+                                         Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                                         Margin="0,0,0,20"/>
+
+                                <Button x:Name="BtnAddStudent" Content="Öğrenciyi Kuruma Ekle" 
+                                        Height="40" Margin="0,0,0,10" Click="BtnAddStudent_Click"/>
+
+                                <Button x:Name="BtnPasteStudentsExcel" Content="Panodan Toplu Öğrenci Ekle (Excel)" 
+                                        Height="40" Style="{StaticResource MaterialDesignOutlinedButton}"
+                                        ToolTip="Excel'den kopyalanan [Öğrenci No | Ad Soyad] sütunlarını seçili kuruma kaydeder."
+                                        Click="BtnPasteStudentsExcel_Click"/>
+                            </StackPanel>
+                        </materialDesign:Card>
+
+                        <TextBlock x:Name="TxtInstStatus" Margin="5,15,5,0" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <!-- SAĞ PANEL: SEÇİLİ KURUMUN ÖĞRENCİ LİSTESİ -->
+                    <materialDesign:Card Grid.Column="1" Padding="15" UniformCornerRadius="8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Grid.Row="0" Margin="5,0,5,15">
+                                <TextBlock x:Name="TxtStudentListHeader" Text="Kayıtlı Öğrenciler" 
+                                           FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Button x:Name="BtnRefreshInstitutions" Content="Listeyi Yenile" 
+                                        Style="{StaticResource MaterialDesignFlatButton}" HorizontalAlignment="Right"
+                                        Click="BtnRefreshInstitutions_Click"/>
+                            </DockPanel>
+
+                            <DataGrid x:Name="DgStudents" Grid.Row="1" AutoGenerateColumns="False" 
+                                      CanUserAddRows="False" IsReadOnly="True"
+                                      HeadersVisibility="All" GridLinesVisibility="Horizontal">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80"/>
+                                    <DataGridTextColumn Header="Öğrenci No" Binding="{Binding StudentNo}" Width="150"/>
+                                    <DataGridTextColumn Header="Adı Soyadı" Binding="{Binding NameSurname}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </materialDesign:Card>
+                </Grid>
+            </Grid>
+
+        </Grid>
+    </Grid>
+</Window>
