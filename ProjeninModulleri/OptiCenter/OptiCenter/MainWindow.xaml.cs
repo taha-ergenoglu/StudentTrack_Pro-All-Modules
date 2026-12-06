@@ -279,17 +279,23 @@ namespace OptiCenter
             BtnPasteStudentsExcel.IsEnabled = false;
             TxtInstStatus.Text = "Toplu öğrenci aktarımı yapılıyor...";
 
-            foreach (var line in lines)
+            for (int i = 0; i < lines.Length; i++)
             {
-                var cols = line.Split(new[] { '\t', ';' });
+                var cols = lines[i].Split(new[] { '\t', ';' });
                 if (cols.Length < 2) continue;
 
                 string stNo = cols[0].Trim();
                 string stName = cols[1].Trim();
 
                 // Başlık satırını atla
-                if (stNo.Contains("No", StringComparison.OrdinalIgnoreCase) || stName.Contains("Ad", StringComparison.OrdinalIgnoreCase))
+                if (i == 0 && (string.IsNullOrWhiteSpace(stNo) || !stNo.All(char.IsDigit)))
                     continue;
+
+                if (string.IsNullOrWhiteSpace(stNo) || string.IsNullOrWhiteSpace(stName))
+                {
+                    skippedCount++;
+                    continue;
+                }
 
                 var payload = new
                 {
@@ -307,8 +313,8 @@ namespace OptiCenter
 
             await LoadStudentsByInstitutionAsync(selectedInst.Id);
             BtnPasteStudentsExcel.IsEnabled = true;
-            TxtInstStatus.Text = $"Toplu aktarım tamamlandı: {addedCount+1} eklendi, {skippedCount} atlandı (mükerrer/hatalı).";
-            MessageBox.Show($"{addedCount+1} öğrenci başarıyla eklendi.\n{skippedCount} öğrenci (zaten mevcut olduğu veya hatalı formatta olduğu için) atlandı.", "Toplu Aktarım Sonucu", MessageBoxButton.OK, MessageBoxImage.Information);
+            TxtInstStatus.Text = $"Toplu aktarım tamamlandı: {addedCount} eklendi, {skippedCount} atlandı (mükerrer/hatalı).";
+            MessageBox.Show($"{addedCount} öğrenci başarıyla eklendi.\n{skippedCount} öğrenci (zaten mevcut olduğu veya hatalı formatta olduğu için) atlandı.", "Toplu Aktarım Sonucu", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         // =========================================================================
