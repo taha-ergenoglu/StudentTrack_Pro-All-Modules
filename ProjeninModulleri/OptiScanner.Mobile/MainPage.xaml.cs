@@ -151,7 +151,7 @@ namespace OptiScanner.Mobile
                 return;
 
             _isLoadingLists = true;
-            BtnRefreshLists.IsEnabled = false;
+            SetListsLoading(true);
 
             int? previousInstitutionId = (PckInstitution.SelectedItem as Institution)?.Id;
             int? previousExamId = (PckExam.SelectedItem as ExamItem)?.Id;
@@ -252,6 +252,8 @@ namespace OptiScanner.Mobile
                     errorParts.Add("sınav listesi");
                 }
 
+                SetListsLoading(false);
+
                 if (errorParts.Count > 0)
                 {
                     string failedTargets = string.Join(", ", errorParts);
@@ -263,6 +265,7 @@ namespace OptiScanner.Mobile
             }
             catch (Exception ex)
             {
+                SetListsLoading(false);
                 LblInstitutionStudentsStatus.Text = "Sunucu bağlantısı kurulamadı.";
                 LblInstitutionStudentsStatus.TextColor = Color.FromArgb("#8C4A0E");
                 await DisplayAlert(
@@ -272,9 +275,18 @@ namespace OptiScanner.Mobile
             }
             finally
             {
-                BtnRefreshLists.IsEnabled = true;
+                SetListsLoading(false);
                 _isLoadingLists = false;
             }
+        }
+
+        private void SetListsLoading(bool isLoading)
+        {
+            BrdListsLoading.IsVisible = isLoading;
+            AiListsLoading.IsRunning = isLoading;
+            BtnRefreshLists.IsEnabled = !isLoading;
+            PckInstitution.IsEnabled = !isLoading;
+            PckExam.IsEnabled = !isLoading;
         }
 
         private async void PckInstitution_SelectedIndexChanged(object? sender, EventArgs e)

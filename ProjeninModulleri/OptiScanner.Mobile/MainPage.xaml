@@ -86,6 +86,27 @@
                     StrokeShape="RoundRectangle 10"
                     Padding="16">
                 <VerticalStackLayout Spacing="12">
+                    <Border x:Name="BrdListsLoading"
+                            IsVisible="False"
+                            BackgroundColor="#EBF3FA"
+                            Stroke="#BFD4E8"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="12,8">
+                        <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                            <ActivityIndicator x:Name="AiListsLoading"
+                                               IsRunning="False"
+                                               Color="#2B5B84"
+                                               HeightRequest="20"
+                                               WidthRequest="20"
+                                               VerticalOptions="Center" />
+                            <Label Text="Kurum ve sınav listeleri yükleniyor..."
+                                   TextColor="#2B5B84"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+
                     <Label Text="1. Kurum ve Sınav Eşleştirmesi"
                            FontAttributes="Bold"
                            TextColor="#1E293B"
