@@ -98,10 +98,17 @@
                         <Picker x:Name="PckInstitution"
                                 Title="Kurum Seçiniz"
                                 ItemDisplayBinding="{Binding Name}"
+                                SelectedIndexChanged="PckInstitution_SelectedIndexChanged"
                                 TextColor="#1E293B"
                                 TitleColor="#64748B"
                                 BackgroundColor="Transparent" />
                     </Border>
+
+                    <Label x:Name="LblInstitutionStudentsStatus"
+                           Text="Kurum seçildiğinde öğrenci listesi yüklenecektir."
+                           TextColor="#526071"
+                           FontSize="12"
+                           Margin="2,-4,2,0" />
 
                     <Border Stroke="#CBD5E1"
                             BackgroundColor="#F8FAFC"

@@ -22,6 +22,8 @@ namespace OptiScanner.Mobile
 #endif
 
             builder.Services.AddSingleton<PendingScanStore>();
+            builder.Services.AddSingleton<IStudentTrackingApiService, StudentTrackingApiService>();
+            builder.Services.AddSingleton<IOmrSyncService, OmrSyncService>();
             builder.Services.AddSingleton<MainPage>();
             builder.Services.AddTransient<PendingScansPage>();
             builder.Services.AddTransient<ManualReviewPage>();

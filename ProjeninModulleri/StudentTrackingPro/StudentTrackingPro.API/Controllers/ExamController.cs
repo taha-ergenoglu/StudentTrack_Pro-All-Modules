@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using StudentTrackingPro.API.Models;
 
 namespace StudentTrackingPro.API.Controllers
@@ -14,6 +15,32 @@ namespace StudentTrackingPro.API.Controllers
         public ExamController(AppDbContext context)
         {
             _context = context;
+        }
+
+        // GET: api/Exam
+        [HttpGet]
+        public async Task<IActionResult> GetExams()
+        {
+            try
+            {
+                var exams = await _context.Exams
+                    .AsNoTracking()
+                    .OrderByDescending(e => e.ExamDate)
+                    .Select(e => new
+                    {
+                        Id = e.Id ?? 0,
+                        Name = e.Name ?? string.Empty,
+                        NumberOfQuestion = e.NumberOfQuestion ?? 0,
+                        e.ExamDate
+                    })
+                    .ToListAsync();
+
+                return Ok(exams);
+            }
+            catch (Exception)
+            {
+                return BadRequest("Sınavlar listelenirken bir hata oluştu.");
+            }
         }
 
         // POST: api/Exam
