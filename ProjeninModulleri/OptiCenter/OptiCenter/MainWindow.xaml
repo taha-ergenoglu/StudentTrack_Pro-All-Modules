@@ -265,13 +265,13 @@
 
                                     <ComboBox x:Name="CmbGeminiModel" 
                                               IsEditable="True"
-                                              Text="gemini-2.5-flash"
+                                              Text="gemini-3.5-flash-lite"
                                               materialDesign:HintAssist.Hint="Gemini Modeli (Seçin veya Yazın)"
                                               Style="{StaticResource MaterialDesignFloatingHintComboBox}"
                                               Margin="0,0,0,15">
-                                        <ComboBoxItem Content="gemini-2.5-flash"/>
-                                        <ComboBoxItem Content="gemini-2.5-pro"/>
-                                        <ComboBoxItem Content="gemini-2.5-flash-lite"/>
+                                        <ComboBoxItem Content="gemini-3.5-flash-lite"/>
+                                        <ComboBoxItem Content="gemini-3.5-flash"/>
+                                        <ComboBoxItem Content="gemini-3.5-pro"/>
                                     </ComboBox>
 
                                     <PasswordBox x:Name="PwdGeminiApiKey"

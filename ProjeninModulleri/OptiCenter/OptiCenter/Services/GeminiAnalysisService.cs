@@ -13,7 +13,7 @@ namespace OptiCenter.Services
 {
     public sealed class GeminiAnalysisService : IGeminiAnalysisService
     {
-        private const string DefaultModel = "gemini-2.5-flash";
+        private const string DefaultModel = "gemini-3.5-flash-lite";
         private const string BaseModelsUrl = "https://generativelanguage.googleapis.com/v1beta/models/";
         private const string ConnectionTestPrompt =
             "Bağlantı testi: Yalnızca 'OptiCenter - Google Gemini API bağlantısı başarılı.' cümlesiyle Türkçe yanıt ver.";

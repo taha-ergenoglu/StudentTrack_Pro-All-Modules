@@ -157,7 +157,7 @@ namespace OptiCenter
             GeminiSettings settings = _geminiSettingsStore.Load();
 
             CmbGeminiModel.Text = string.IsNullOrWhiteSpace(settings.Model)
-                ? "gemini-2.5-flash"
+                ? "gemini-3.5-flash-lite"
                 : settings.Model.Trim();
 
             PwdGeminiApiKey.Password = settings.ApiKey ?? string.Empty;
@@ -189,7 +189,7 @@ namespace OptiCenter
             string model = (CmbGeminiModel.Text ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(model))
             {
-                validationError = "Lütfen bir Gemini modeli seçin veya girin (örn. gemini-2.5-flash).";
+                validationError = "Lütfen bir Gemini modeli seçin veya girin (örn. gemini-3.5-flash-lite).";
                 return false;
             }
 

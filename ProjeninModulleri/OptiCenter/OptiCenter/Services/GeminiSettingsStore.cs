@@ -10,7 +10,7 @@ namespace OptiCenter.Services
 {
     public sealed class GeminiSettingsStore
     {
-        private const string DefaultModel = "gemini-2.5-flash";
+        private const string DefaultModel = "gemini-3.5-flash-lite";
 
         private static readonly JsonSerializerOptions SerializerOptions = new()
         {
@@ -105,10 +105,16 @@ namespace OptiCenter.Services
 
         private static GeminiSettings Normalize(GeminiSettings source)
         {
+            string model = string.IsNullOrWhiteSpace(source.Model) ? DefaultModel : source.Model.Trim();
+            if (model.StartsWith("gemini-2.5-", StringComparison.OrdinalIgnoreCase))
+            {
+                model = DefaultModel;
+            }
+
             return new GeminiSettings
             {
                 ApiKey = source.ApiKey?.Trim() ?? string.Empty,
-                Model = string.IsNullOrWhiteSpace(source.Model) ? DefaultModel : source.Model.Trim(),
+                Model = model,
                 Temperature = double.IsNaN(source.Temperature) || double.IsInfinity(source.Temperature)
                     ? 0.3
                     : Math.Clamp(source.Temperature, 0.0, 2.0),
