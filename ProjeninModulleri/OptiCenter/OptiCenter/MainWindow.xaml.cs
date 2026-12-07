@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -11,6 +12,9 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using OptiCenter.Models;
+using OptiCenter.Services;
 
 namespace OptiCenter
 {
@@ -78,6 +82,9 @@ namespace OptiCenter
             BaseAddress = new Uri("https://localhost:7242/")
         };
 
+        private readonly GeminiSettingsStore _geminiSettingsStore;
+        private readonly IGeminiAnalysisService _geminiService;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -88,6 +95,10 @@ namespace OptiCenter
 
             CmbInstitutions.ItemsSource = InstitutionList;
             DgStudents.ItemsSource = StudentList;
+
+            _geminiSettingsStore = new GeminiSettingsStore();
+            _geminiService = new GeminiAnalysisService(_geminiSettingsStore);
+            InitializeAiAnalysisView();
         }
 
         // =========================================================================
@@ -97,13 +108,293 @@ namespace OptiCenter
         {
             ViewExamCreation.Visibility = Visibility.Visible;
             ViewInstitutionStudent.Visibility = Visibility.Collapsed;
+            ViewAiAnalysis.Visibility = Visibility.Collapsed;
         }
 
         private async void BtnNavInstitution_Click(object sender, RoutedEventArgs e)
         {
             ViewExamCreation.Visibility = Visibility.Collapsed;
             ViewInstitutionStudent.Visibility = Visibility.Visible;
+            ViewAiAnalysis.Visibility = Visibility.Collapsed;
             await LoadInstitutionsAsync();
+        }
+
+        private void BtnNavAnalysis_Click(object sender, RoutedEventArgs e)
+        {
+            ViewExamCreation.Visibility = Visibility.Collapsed;
+            ViewInstitutionStudent.Visibility = Visibility.Collapsed;
+            ViewAiAnalysis.Visibility = Visibility.Visible;
+            LoadAiSettingsToUi();
+        }
+
+        // =========================================================================
+        // EKRAN 3: GOOGLE GEMINI API AYARLARI VE CANLI ANALİZ TESTİ
+        // =========================================================================
+        private void InitializeAiAnalysisView()
+        {
+            TxtAiKeyStorageNote.Text =
+                $"Güvenlik Notu: API anahtarı Git deposuna dahil edilmez; yerel profilinizde ({_geminiSettingsStore.SettingsFilePath}) saklanır. " +
+                "Alan boş bırakılırsa GEMINI_API_KEY ortam değişkeni kullanılır.";
+
+            if (string.IsNullOrWhiteSpace(TxtAiTestPrompt.Text))
+            {
+                TxtAiTestPrompt.Text =
+                    "Bir TYT Matematik deneme sınavında öğrencinin kazanım bazlı performansı şu şekildedir:\n" +
+                    "- Temel Kavramlar (IRT Güçlük b = -0.80, Ayırt Edicilik a = 1.25): 4 Doğru, 0 Yanlış (BKT Bilme Olasılığı: %92)\n" +
+                    "- Üslü ve Köklü Sayılar (IRT Güçlük b = 0.25, Ayırt Edicilik a = 1.40): 2 Doğru, 2 Yanlış (BKT Bilme Olasılığı: %54)\n" +
+                    "- Denklemler ve Problemler (IRT Güçlük b = 1.35, Ayırt Edicilik a = 1.60): 0 Doğru, 4 Yanlış (BKT Bilme Olasılığı: %18)\n\n" +
+                    "Bu öğrenci için IRT ve BKT bulgularını birleştirerek kısa bir akademik yeterlilik değerlendirmesi ve 3 maddelik hedefli çalışma önerisi hazırla.";
+            }
+
+            TxtAiTestResponse.Text =
+                "Henüz bir istek gönderilmedi. Sol panelden Gemini API anahtarınızı yapılandırıp 'Gemini'ye Gönder' butonuna tıklayarak canlı yanıtı burada görüntüleyebilirsiniz.";
+
+            LoadAiSettingsToUi(updateInitialStatus: true);
+        }
+
+        private void LoadAiSettingsToUi(bool updateInitialStatus = false)
+        {
+            GeminiSettings settings = _geminiSettingsStore.Load();
+
+            CmbGeminiModel.Text = string.IsNullOrWhiteSpace(settings.Model)
+                ? "gemini-2.5-flash"
+                : settings.Model.Trim();
+
+            PwdGeminiApiKey.Password = settings.ApiKey ?? string.Empty;
+            TxtGeminiTemperature.Text = settings.Temperature.ToString("0.##", CultureInfo.InvariantCulture);
+            TxtGeminiMaxTokens.Text = settings.MaxOutputTokens.ToString(CultureInfo.InvariantCulture);
+
+            if (updateInitialStatus || string.IsNullOrWhiteSpace(TxtAiConnectionStatus.Text))
+            {
+                if (!string.IsNullOrWhiteSpace(settings.ApiKey))
+                {
+                    SetAiStatus("Yerel kayıtlı Gemini API anahtarı yüklendi. Bağlantıyı test etmeye hazır.", Brushes.DimGray);
+                }
+                else if (!string.IsNullOrWhiteSpace(GeminiSettingsStore.ResolveEffectiveApiKey(settings)))
+                {
+                    SetAiStatus("GEMINI_API_KEY ortam değişkeni algılandı. Bağlantıyı test etmeye hazır.", Brushes.DimGray);
+                }
+                else
+                {
+                    SetAiStatus("API anahtarı henüz tanımlanmadı. Anahtarınızı girip kaydedebilir veya GEMINI_API_KEY ortam değişkenini kullanabilirsiniz.", Brushes.DimGray);
+                }
+            }
+        }
+
+        private bool TryReadAiSettingsFromUi(out GeminiSettings settings, out string validationError)
+        {
+            settings = new GeminiSettings();
+            validationError = string.Empty;
+
+            string model = (CmbGeminiModel.Text ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(model))
+            {
+                validationError = "Lütfen bir Gemini modeli seçin veya girin (örn. gemini-2.5-flash).";
+                return false;
+            }
+
+            string tempRaw = (TxtGeminiTemperature.Text ?? string.Empty).Trim().Replace(',', '.');
+            if (!double.TryParse(tempRaw, NumberStyles.Float, CultureInfo.InvariantCulture, out double temperature) ||
+                double.IsNaN(temperature) || double.IsInfinity(temperature) ||
+                temperature < 0.0 || temperature > 2.0)
+            {
+                validationError = "Yaratıcılık / Sıcaklık değeri 0.0 ile 2.0 arasında geçerli bir sayı olmalıdır (örn. 0.3).";
+                return false;
+            }
+
+            string maxTokensRaw = (TxtGeminiMaxTokens.Text ?? string.Empty).Trim();
+            if (!int.TryParse(maxTokensRaw, NumberStyles.Integer, CultureInfo.InvariantCulture, out int maxTokens) ||
+                maxTokens < 1 || maxTokens > 65536)
+            {
+                validationError = "Maksimum çıktı token değeri 1 ile 65536 arasında bir tam sayı olmalıdır (örn. 2048).";
+                return false;
+            }
+
+            settings = new GeminiSettings
+            {
+                ApiKey = (PwdGeminiApiKey.Password ?? string.Empty).Trim(),
+                Model = model,
+                Temperature = temperature,
+                MaxOutputTokens = maxTokens
+            };
+
+            return true;
+        }
+
+        private void SetAiControlsEnabled(bool isEnabled)
+        {
+            BtnSaveAiSettings.IsEnabled = isEnabled;
+            BtnTestAiConnection.IsEnabled = isEnabled;
+            BtnSendAiTestPrompt.IsEnabled = isEnabled;
+        }
+
+        private void SetAiStatus(string message, Brush foreground)
+        {
+            TxtAiConnectionStatus.Text = message;
+            TxtAiConnectionStatus.Foreground = foreground;
+        }
+
+        private async void BtnSaveAiSettings_Click(object sender, RoutedEventArgs e)
+        {
+            if (!TryReadAiSettingsFromUi(out GeminiSettings settings, out string validationError))
+            {
+                SetAiStatus(validationError, Brushes.Crimson);
+                MessageBox.Show(validationError, "Geçersiz Ayar", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                SetAiControlsEnabled(false);
+                SetAiStatus("Ayarlar yerel diske kaydediliyor...", Brushes.DimGray);
+
+                await _geminiSettingsStore.SaveAsync(settings);
+
+                bool hasEffectiveKey = !string.IsNullOrWhiteSpace(GeminiSettingsStore.ResolveEffectiveApiKey(settings));
+                string statusText = hasEffectiveKey
+                    ? $"Ayarlar kaydedildi (Model: {settings.Model}). Bağlantı testine hazır."
+                    : $"Ayarlar kaydedildi ancak API anahtarı boş (Model: {settings.Model}).";
+
+                SetAiStatus(statusText, hasEffectiveKey ? Brushes.ForestGreen : Brushes.DarkOrange);
+                MessageBox.Show(
+                    $"Google Gemini API ayarları yerel olarak kaydedildi.\n\nKayıt Konumu:\n{_geminiSettingsStore.SettingsFilePath}",
+                    "Ayarlar Kaydedildi",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                SetAiStatus($"Ayarlar kaydedilemedi: {ex.Message}", Brushes.Crimson);
+                MessageBox.Show($"Ayarlar kaydedilirken hata oluştu:\n{ex.Message}", "Kayıt Hatası", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                SetAiControlsEnabled(true);
+            }
+        }
+
+        private async void BtnTestAiConnection_Click(object sender, RoutedEventArgs e)
+        {
+            if (!TryReadAiSettingsFromUi(out GeminiSettings settings, out string validationError))
+            {
+                SetAiStatus(validationError, Brushes.Crimson);
+                MessageBox.Show(validationError, "Geçersiz Ayar", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(GeminiSettingsStore.ResolveEffectiveApiKey(settings)))
+            {
+                const string missingKeyMsg = "Bağlantı testi için lütfen Google Gemini API anahtarınızı girin veya sistemde GEMINI_API_KEY ortam değişkenini tanımlayın.";
+                SetAiStatus(missingKeyMsg, Brushes.DarkOrange);
+                MessageBox.Show(missingKeyMsg, "API Anahtarı Eksik", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                SetAiControlsEnabled(false);
+                SetAiStatus($"'{settings.Model}' modeli ile Google Gemini API bağlantısı test ediliyor...", Brushes.DimGray);
+
+                AiGenerationResult result = await _geminiService.TestConnectionAsync(overrideSettings: settings);
+
+                if (result.IsSuccess)
+                {
+                    string cleanReply = (result.Text ?? string.Empty).Trim();
+                    SetAiStatus($"Bağlantı başarılı ({result.ModelUsed}): {cleanReply}", Brushes.ForestGreen);
+                    MessageBox.Show(
+                        $"Google Gemini API bağlantısı başarıyla doğrulandı!\n\nModel: {result.ModelUsed}\nYanıt: {cleanReply}",
+                        "Bağlantı Başarılı",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                }
+                else
+                {
+                    string err = string.IsNullOrWhiteSpace(result.ErrorMessage)
+                        ? "Bilinmeyen bir bağlantı hatası oluştu."
+                        : result.ErrorMessage;
+                    SetAiStatus($"Bağlantı başarısız: {err}", Brushes.Crimson);
+                    MessageBox.Show(
+                        $"Google Gemini API bağlantı testi başarısız oldu:\n\n{err}",
+                        "Bağlantı Hatası",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                SetAiStatus($"Bağlantı testi sırasında beklenmeyen hata: {ex.Message}", Brushes.Crimson);
+                MessageBox.Show($"Beklenmeyen hata oluştu:\n{ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                SetAiControlsEnabled(true);
+            }
+        }
+
+        private async void BtnSendAiTestPrompt_Click(object sender, RoutedEventArgs e)
+        {
+            string prompt = (TxtAiTestPrompt.Text ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(prompt))
+            {
+                MessageBox.Show("Lütfen Gemini'ye gönderilecek bir analiz istemi (prompt) giriniz.", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!TryReadAiSettingsFromUi(out GeminiSettings settings, out string validationError))
+            {
+                SetAiStatus(validationError, Brushes.Crimson);
+                MessageBox.Show(validationError, "Geçersiz Ayar", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(GeminiSettingsStore.ResolveEffectiveApiKey(settings)))
+            {
+                const string missingKeyMsg = "İstek göndermek için lütfen Google Gemini API anahtarınızı girin veya sistemde GEMINI_API_KEY ortam değişkenini tanımlayın.";
+                SetAiStatus(missingKeyMsg, Brushes.DarkOrange);
+                MessageBox.Show(missingKeyMsg, "API Anahtarı Eksik", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                SetAiControlsEnabled(false);
+                SetAiStatus($"'{settings.Model}' modelinden analiz yanıtı bekleniyor, lütfen bekleyin...", Brushes.DimGray);
+                TxtAiTestResponse.Text = "Yapay zeka analizi üretiliyor, lütfen bekleyin...";
+
+                const string systemInstruction =
+                    "Sen OptiCenter sınav analiz platformunun IRT (Madde Tepki Kuramı) ve BKT (Bayesyen Bilgi İzleme) tabanlı eğitim ölçme-değerlendirme uzmanısın. " +
+                    "Öğrenci ve sınıf performans verilerini pedagojik, yapılandırılmış, net ve anlaşılır bir Türkçe ile analiz et.";
+
+                AiGenerationResult result = await _geminiService.GenerateAnalysisAsync(
+                    userPrompt: prompt,
+                    systemInstruction: systemInstruction,
+                    overrideSettings: settings);
+
+                if (result.IsSuccess)
+                {
+                    TxtAiTestResponse.Text = result.Text;
+                    SetAiStatus($"Yanıt başarıyla üretildi (Model: {result.ModelUsed}, Saat: {DateTime.Now:HH:mm:ss}).", Brushes.ForestGreen);
+                }
+                else
+                {
+                    string err = string.IsNullOrWhiteSpace(result.ErrorMessage)
+                        ? "Yanıt üretilirken bilinmeyen bir hata oluştu."
+                        : result.ErrorMessage;
+                    TxtAiTestResponse.Text = $"[HATA]\n{err}";
+                    SetAiStatus($"Analiz isteği başarısız: {err}", Brushes.Crimson);
+                    MessageBox.Show($"Gemini analiz yanıtı alınamadı:\n\n{err}", "Yapay Zeka Servis Hatası", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                TxtAiTestResponse.Text = $"[BEKLENMEYEN HATA]\n{ex.Message}";
+                SetAiStatus($"İstek sırasında beklenmeyen hata: {ex.Message}", Brushes.Crimson);
+                MessageBox.Show($"Beklenmeyen hata oluştu:\n{ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                SetAiControlsEnabled(true);
+            }
         }
 
         // =========================================================================
