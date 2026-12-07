@@ -27,8 +27,9 @@
                 <Button x:Name="BtnNavInstitution" Content="Kurum &amp; Öğrenci Yönetimi" Height="45" Margin="0,0,0,10" 
                         HorizontalContentAlignment="Left" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White"
                         Click="BtnNavInstitution_Click"/>
-                <Button Content="Okunan Optik Verileri Görüntüle" Height="45" Margin="0,0,0,10" 
-                        HorizontalContentAlignment="Left" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White"/>
+                <Button x:Name="BtnNavOpticalResults" Content="Okunan Optik Verileri Görüntüle" Height="45" Margin="0,0,0,10" 
+                        HorizontalContentAlignment="Left" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White"
+                        Click="BtnNavOpticalResults_Click"/>
                 <Button x:Name="BtnNavAnalysis" Content="IRT &amp; BKT Analiz Raporları" Height="45" 
                         HorizontalContentAlignment="Left" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White"
                         Click="BtnNavAnalysis_Click"/>
@@ -233,6 +234,125 @@
                         </Grid>
                     </materialDesign:Card>
                 </Grid>
+            </Grid>
+
+            <!-- ========================================================================= -->
+            <!-- EKRAN 2.5: OKUNAN OPTİK VERİLER & 2PL IRT ZORLUK KALİBRASYONU             -->
+            <!-- ========================================================================= -->
+            <Grid x:Name="ViewOpticalResults" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Okunan Optik Veriler &amp; IRT Zorluk Kalibrasyonu" 
+                           FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+                <!-- ÜST KONTROL VE SINAV ÖZET KARTI -->
+                <materialDesign:Card Grid.Row="1" Padding="20" Margin="0,0,0,18" UniformCornerRadius="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <ComboBox x:Name="CmbEvalExams" Grid.Column="0" Margin="0,0,15,0"
+                                      materialDesign:HintAssist.Hint="Değerlendirilecek Sınavı Seçin"
+                                      Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                                      DisplayMemberPath="DisplayTitle"
+                                      SelectedValuePath="Id"
+                                      SelectionChanged="CmbEvalExams_SelectionChanged"/>
+
+                            <Button x:Name="BtnRefreshEvalExams" Grid.Column="1"
+                                    Content="Sınavları Yenile"
+                                    Height="40" Margin="0,0,12,0"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    Click="BtnRefreshEvalExams_Click"/>
+
+                            <Button x:Name="BtnRunIrtCalibration" Grid.Column="2"
+                                    Content="IRT Zorluk Kalibrasyonunu Çalıştır (2PL)"
+                                    Height="40"
+                                    Click="BtnRunIrtCalibration_Click"/>
+                        </Grid>
+
+                        <Border Grid.Row="1" Background="#F5F3FF" BorderBrush="#DDD6FE" BorderThickness="1"
+                                CornerRadius="6" Padding="12,9" Margin="0,14,0,0">
+                            <TextBlock x:Name="TxtEvalSummaryInfo"
+                                       Text="Değerlendirme sonuçlarını görüntülemek için yukarıdan bir sınav seçin."
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </materialDesign:Card>
+
+                <!-- ALT 2 SEKMELİ SONUÇ VE IRT ANALİZ KARTI -->
+                <materialDesign:Card Grid.Row="2" Padding="12" UniformCornerRadius="8">
+                    <TabControl x:Name="TabOpticalEvaluation">
+                        <!-- SEKME 1: ÖĞRENCİ SONUÇLARI -->
+                        <TabItem Header="Öğrenci Sonuçları (D / Y / B / Net &amp; IRT Yetenek θ)">
+                            <DataGrid x:Name="DgEvaluatedStudents"
+                                      Margin="0,8,0,0"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      IsReadOnly="True"
+                                      HeadersVisibility="Column"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Auto">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Kurum" Binding="{Binding InstitutionName}" Width="140"/>
+                                    <DataGridTextColumn Header="Öğrenci No" Binding="{Binding StudentNo}" Width="95"/>
+                                    <DataGridTextColumn Header="Ad Soyad" Binding="{Binding StudentName}" Width="150"/>
+                                    <DataGridTextColumn Header="Kitapçık" Binding="{Binding BookletType}" Width="75"/>
+                                    <DataGridTextColumn Header="Doğru" Binding="{Binding CorrectCount}" Width="68"/>
+                                    <DataGridTextColumn Header="Yanlış" Binding="{Binding WrongCount}" Width="68"/>
+                                    <DataGridTextColumn Header="Boş" Binding="{Binding BlankCount}" Width="60"/>
+                                    <DataGridTextColumn Header="Net" Binding="{Binding NetScore, StringFormat={}{0:F2}}" Width="75"/>
+                                    <DataGridTextColumn Header="Başarı %" Binding="{Binding SuccessRatePercent, StringFormat=%{0:F1}}" Width="88"/>
+                                    <DataGridTextColumn Header="IRT Yetenek θ" Binding="{Binding ThetaScore, StringFormat={}{0:F3}}" Width="110"/>
+                                    <DataGridTextColumn Header="Seviye" Binding="{Binding AbilityLevel}" Width="115"/>
+                                    <DataGridTextColumn Header="Eksik Kazanımlar" Binding="{Binding WeakAchievementsText}" Width="*" MinWidth="200"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </TabItem>
+
+                        <!-- SEKME 2: SORU & KAZANIM IRT ZORLUK ANALİZİ -->
+                        <TabItem Header="Soru &amp; Kazanım IRT Zorluk Analizi (b &amp; a Parametreleri)">
+                            <DataGrid x:Name="DgCalibratedQuestions"
+                                      Margin="0,8,0,0"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      IsReadOnly="True"
+                                      HeadersVisibility="Column"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Auto">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="A Soru No" Binding="{Binding QuestionNoA}" Width="85"/>
+                                    <DataGridTextColumn Header="B Soru No" Binding="{Binding QuestionNoB}" Width="85"/>
+                                    <DataGridTextColumn Header="Doğru Cevap" Binding="{Binding TrueAnswer}" Width="95"/>
+                                    <DataGridTextColumn Header="Kazanım" Binding="{Binding AchievementString}" Width="*" MinWidth="220"/>
+                                    <DataGridTextColumn Header="Doğru" Binding="{Binding CorrectCount}" Width="68"/>
+                                    <DataGridTextColumn Header="Yanlış" Binding="{Binding WrongCount}" Width="68"/>
+                                    <DataGridTextColumn Header="Boş" Binding="{Binding BlankCount}" Width="60"/>
+                                    <DataGridTextColumn Header="Doğru Oranı %" Binding="{Binding CorrectRatePercent, StringFormat=%{0:F1}}" Width="110"/>
+                                    <DataGridTextColumn Header="IRT Zorluk b" Binding="{Binding Difficulty, StringFormat={}{0:F3}}" Width="105"/>
+                                    <DataGridTextColumn Header="Ayırt Edicilik a" Binding="{Binding Discrimination, StringFormat={}{0:F3}}" Width="115"/>
+                                    <DataGridTextColumn Header="Zorluk Yorumu" Binding="{Binding DifficultyLabel}" Width="130"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </TabItem>
+                    </TabControl>
+                </materialDesign:Card>
             </Grid>
 
             <!-- ========================================================================= -->

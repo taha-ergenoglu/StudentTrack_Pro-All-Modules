@@ -75,6 +75,11 @@ namespace OptiCenter
         public ObservableCollection<QuestionRowItem> QuestionList { get; set; } = new ObservableCollection<QuestionRowItem>();
         public ObservableCollection<InstitutionDto> InstitutionList { get; set; } = new ObservableCollection<InstitutionDto>();
         public ObservableCollection<StudentDto> StudentList { get; set; } = new ObservableCollection<StudentDto>();
+        public ObservableCollection<ExamSummaryItemDto> EvalExamList { get; set; } = new ObservableCollection<ExamSummaryItemDto>();
+        public ObservableCollection<StudentExamEvaluationDto> EvaluatedStudentList { get; set; } = new ObservableCollection<StudentExamEvaluationDto>();
+        public ObservableCollection<QuestionCalibrationItemDto> CalibratedQuestionList { get; set; } = new ObservableCollection<QuestionCalibrationItemDto>();
+
+        private bool _suppressEvalExamSelectionChanged;
 
         // Kendi API port numaranızı buraya yazınız
         private readonly HttpClient _httpClient = new HttpClient
@@ -96,6 +101,10 @@ namespace OptiCenter
             CmbInstitutions.ItemsSource = InstitutionList;
             DgStudents.ItemsSource = StudentList;
 
+            CmbEvalExams.ItemsSource = EvalExamList;
+            DgEvaluatedStudents.ItemsSource = EvaluatedStudentList;
+            DgCalibratedQuestions.ItemsSource = CalibratedQuestionList;
+
             _geminiSettingsStore = new GeminiSettingsStore();
             _geminiService = new GeminiAnalysisService(_geminiSettingsStore);
             InitializeAiAnalysisView();
@@ -104,27 +113,315 @@ namespace OptiCenter
         // =========================================================================
         // SOL MENÜ NAVİGASYON GEÇİŞLERİ
         // =========================================================================
+        private void ShowActiveView(Grid targetView)
+        {
+            ViewExamCreation.Visibility = targetView == ViewExamCreation ? Visibility.Visible : Visibility.Collapsed;
+            ViewInstitutionStudent.Visibility = targetView == ViewInstitutionStudent ? Visibility.Visible : Visibility.Collapsed;
+            ViewOpticalResults.Visibility = targetView == ViewOpticalResults ? Visibility.Visible : Visibility.Collapsed;
+            ViewAiAnalysis.Visibility = targetView == ViewAiAnalysis ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         private void BtnNavExam_Click(object sender, RoutedEventArgs e)
         {
-            ViewExamCreation.Visibility = Visibility.Visible;
-            ViewInstitutionStudent.Visibility = Visibility.Collapsed;
-            ViewAiAnalysis.Visibility = Visibility.Collapsed;
+            ShowActiveView(ViewExamCreation);
         }
 
         private async void BtnNavInstitution_Click(object sender, RoutedEventArgs e)
         {
-            ViewExamCreation.Visibility = Visibility.Collapsed;
-            ViewInstitutionStudent.Visibility = Visibility.Visible;
-            ViewAiAnalysis.Visibility = Visibility.Collapsed;
+            ShowActiveView(ViewInstitutionStudent);
             await LoadInstitutionsAsync();
+        }
+
+        private async void BtnNavOpticalResults_Click(object sender, RoutedEventArgs e)
+        {
+            ShowActiveView(ViewOpticalResults);
+            await LoadEvalExamsAsync();
         }
 
         private void BtnNavAnalysis_Click(object sender, RoutedEventArgs e)
         {
-            ViewExamCreation.Visibility = Visibility.Collapsed;
-            ViewInstitutionStudent.Visibility = Visibility.Collapsed;
-            ViewAiAnalysis.Visibility = Visibility.Visible;
+            ShowActiveView(ViewAiAnalysis);
             LoadAiSettingsToUi();
+        }
+
+        // =========================================================================
+        // EKRAN 2.5: OKUNAN OPTİK VERİLER & 2PL IRT ZORLUK KALİBRASYONU
+        // =========================================================================
+        private void SetOpticalEvalControlsEnabled(bool isEnabled)
+        {
+            CmbEvalExams.IsEnabled = isEnabled;
+            BtnRefreshEvalExams.IsEnabled = isEnabled;
+            BtnRunIrtCalibration.IsEnabled = isEnabled;
+        }
+
+        private void SetEvalSummaryInfo(string message, Brush foreground)
+        {
+            TxtEvalSummaryInfo.Text = message;
+            TxtEvalSummaryInfo.Foreground = foreground;
+        }
+
+        private async void BtnRefreshEvalExams_Click(object sender, RoutedEventArgs e)
+        {
+            await LoadEvalExamsAsync();
+        }
+
+        private async Task LoadEvalExamsAsync()
+        {
+            ExamSummaryItemDto? examToEvaluate = null;
+
+            try
+            {
+                SetOpticalEvalControlsEnabled(false);
+                SetEvalSummaryInfo("Kayıtlı sınav listesi yükleniyor...", Brushes.DimGray);
+
+                var exams = await _httpClient.GetFromJsonAsync<List<ExamSummaryItemDto>>("api/Exam");
+
+                _suppressEvalExamSelectionChanged = true;
+                try
+                {
+                    int? previousSelectedId = (CmbEvalExams.SelectedItem as ExamSummaryItemDto)?.Id;
+                    EvalExamList.Clear();
+
+                    if (exams != null)
+                    {
+                        foreach (var exam in exams)
+                            EvalExamList.Add(exam);
+                    }
+
+                    if (previousSelectedId.HasValue && EvalExamList.Any(x => x.Id == previousSelectedId.Value))
+                    {
+                        CmbEvalExams.SelectedValue = previousSelectedId.Value;
+                    }
+                    else if (EvalExamList.Count > 0)
+                    {
+                        CmbEvalExams.SelectedIndex = 0;
+                    }
+
+                    examToEvaluate = CmbEvalExams.SelectedItem as ExamSummaryItemDto;
+                }
+                finally
+                {
+                    _suppressEvalExamSelectionChanged = false;
+                }
+
+                if (examToEvaluate == null)
+                {
+                    EvaluatedStudentList.Clear();
+                    CalibratedQuestionList.Clear();
+                    SetEvalSummaryInfo(
+                        "Sistemde henüz kayıtlı sınav bulunamadı. Önce 'Sınav & Şablon Oluştur' ekranından bir sınav tanımlayabilirsiniz.",
+                        new SolidColorBrush(Color.FromRgb(180, 83, 9)));
+                }
+            }
+            catch (Exception ex)
+            {
+                EvaluatedStudentList.Clear();
+                CalibratedQuestionList.Clear();
+                SetEvalSummaryInfo($"Sınav listesi alınamadı: {ex.Message}", Brushes.Crimson);
+                MessageBox.Show(
+                    $"Sınav listesi yüklenirken bağlantı hatası oluştu:\n{ex.Message}",
+                    "API Bağlantı Hatası",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                SetOpticalEvalControlsEnabled(true);
+            }
+
+            if (examToEvaluate != null)
+            {
+                await EvaluateExamAsync(examToEvaluate.Id);
+            }
+        }
+
+        private async void CmbEvalExams_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressEvalExamSelectionChanged)
+                return;
+
+            if (CmbEvalExams.SelectedItem is ExamSummaryItemDto selectedExam)
+            {
+                await EvaluateExamAsync(selectedExam.Id);
+            }
+        }
+
+        private async Task EvaluateExamAsync(int examId)
+        {
+            try
+            {
+                SetOpticalEvalControlsEnabled(false);
+                SetEvalSummaryInfo("Seçili sınavın optik okuma sonuçları ve IRT parametreleri hesaplanıyor...", Brushes.DimGray);
+
+                HttpResponseMessage response = await _httpClient.GetAsync($"api/Analysis/exam/{examId}/evaluate");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    string errorBody = await response.Content.ReadAsStringAsync();
+                    EvaluatedStudentList.Clear();
+                    CalibratedQuestionList.Clear();
+                    SetEvalSummaryInfo($"Değerlendirme verisi alınamadı ({(int)response.StatusCode}): {errorBody}", Brushes.Crimson);
+                    MessageBox.Show(
+                        $"Sınav değerlendirme verileri alınırken hata oluştu ({response.StatusCode}):\n{errorBody}",
+                        "Değerlendirme Hatası",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                    return;
+                }
+
+                ExamEvaluationResponseDto? evaluation =
+                    await response.Content.ReadFromJsonAsync<ExamEvaluationResponseDto>();
+
+                if (evaluation == null)
+                {
+                    EvaluatedStudentList.Clear();
+                    CalibratedQuestionList.Clear();
+                    SetEvalSummaryInfo("Sunucudan boş değerlendirme yanıtı döndü.", Brushes.Crimson);
+                    return;
+                }
+
+                ApplyEvaluationResponseToUi(evaluation);
+            }
+            catch (Exception ex)
+            {
+                EvaluatedStudentList.Clear();
+                CalibratedQuestionList.Clear();
+                SetEvalSummaryInfo($"Değerlendirme sırasında bağlantı hatası: {ex.Message}", Brushes.Crimson);
+                MessageBox.Show(
+                    $"Sınav sonuçları yüklenirken hata oluştu:\n{ex.Message}",
+                    "Bağlantı Hatası",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                SetOpticalEvalControlsEnabled(true);
+            }
+        }
+
+        private async void BtnRunIrtCalibration_Click(object sender, RoutedEventArgs e)
+        {
+            if (CmbEvalExams.SelectedItem is not ExamSummaryItemDto selectedExam)
+            {
+                MessageBox.Show(
+                    "Lütfen önce IRT zorluk kalibrasyonu çalıştırılacak bir sınav seçiniz.",
+                    "Sınav Seçilmedi",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                SetOpticalEvalControlsEnabled(false);
+                SetEvalSummaryInfo(
+                    $"'{selectedExam.Name}' sınavı için 2PL IRT zorluk (b), ayırt edicilik (a) ve yetenek (θ) kalibrasyonu çalıştırılıyor...",
+                    Brushes.DimGray);
+
+                HttpResponseMessage response = await _httpClient.PostAsync(
+                    $"api/Analysis/exam/{selectedExam.Id}/calibrate-irt",
+                    content: null);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    string errorBody = await response.Content.ReadAsStringAsync();
+                    SetEvalSummaryInfo($"IRT kalibrasyonu başarısız ({(int)response.StatusCode}): {errorBody}", Brushes.Crimson);
+                    MessageBox.Show(
+                        $"2PL IRT kalibrasyonu çalıştırılırken API hatası oluştu ({response.StatusCode}):\n{errorBody}",
+                        "IRT Kalibrasyon Hatası",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                    return;
+                }
+
+                ExamEvaluationResponseDto? evaluation =
+                    await response.Content.ReadFromJsonAsync<ExamEvaluationResponseDto>();
+
+                if (evaluation == null)
+                {
+                    SetEvalSummaryInfo("Kalibrasyon tamamlandı ancak sunucudan boş yanıt döndü.", Brushes.Crimson);
+                    return;
+                }
+
+                ApplyEvaluationResponseToUi(evaluation);
+
+                string statusLine = string.IsNullOrWhiteSpace(evaluation.StatusMessage)
+                    ? (evaluation.IsCalibrated ? "2PL IRT parametreleri başarıyla hesaplandı ve kaydedildi." : "Kalibrasyon tamamlanamadı.")
+                    : evaluation.StatusMessage;
+
+                string questionStats = string.Empty;
+                if (evaluation.Questions is { Count: > 0 })
+                {
+                    var hardest = evaluation.Questions.OrderByDescending(q => q.Difficulty).First();
+                    var easiest = evaluation.Questions.OrderBy(q => q.Difficulty).First();
+                    questionStats =
+                        $"\nEn Zor Soru: A-{hardest.QuestionNoA} (b = {hardest.Difficulty:F3}, a = {hardest.Discrimination:F3})" +
+                        $"\nEn Kolay Soru: A-{easiest.QuestionNoA} (b = {easiest.Difficulty:F3}, a = {easiest.Discrimination:F3})";
+                }
+
+                MessageBox.Show(
+                    $"Sınav: {evaluation.ExamName}\n" +
+                    $"Katılımcı Sayısı: {evaluation.ParticipantCount} Öğrenci\n" +
+                    $"Soru Sayısı: {evaluation.QuestionCount}\n" +
+                    $"Ortalama Net: {evaluation.AverageNet:F2}" +
+                    questionStats +
+                    $"\n\nDurum: {statusLine}",
+                    evaluation.IsCalibrated ? "2PL IRT Kalibrasyonu Tamamlandı" : "IRT Kalibrasyon Bilgilendirmesi",
+                    MessageBoxButton.OK,
+                    evaluation.IsCalibrated ? MessageBoxImage.Information : MessageBoxImage.Warning);
+            }
+            catch (Exception ex)
+            {
+                SetEvalSummaryInfo($"IRT kalibrasyonu sırasında beklenmeyen hata: {ex.Message}", Brushes.Crimson);
+                MessageBox.Show(
+                    $"2PL IRT kalibrasyonu sırasında bağlantı hatası oluştu:\n{ex.Message}",
+                    "Bağlantı Hatası",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                SetOpticalEvalControlsEnabled(true);
+            }
+        }
+
+        private void ApplyEvaluationResponseToUi(ExamEvaluationResponseDto evaluation)
+        {
+            EvaluatedStudentList.Clear();
+            if (evaluation.Students != null)
+            {
+                foreach (var student in evaluation.Students)
+                    EvaluatedStudentList.Add(student);
+            }
+
+            CalibratedQuestionList.Clear();
+            if (evaluation.Questions != null)
+            {
+                foreach (var question in evaluation.Questions)
+                    CalibratedQuestionList.Add(question);
+            }
+
+            string calibrationState = evaluation.IsCalibrated
+                ? "2PL IRT Kalibre Edildi"
+                : "Ön Değerlendirme (Kalibrasyon Bekleniyor)";
+
+            string statusDetail = string.IsNullOrWhiteSpace(evaluation.StatusMessage)
+                ? string.Empty
+                : $"  |  {evaluation.StatusMessage}";
+
+            string summaryText =
+                $"Katılımcı: {evaluation.ParticipantCount} Öğrenci  •  " +
+                $"Soru Sayısı: {evaluation.QuestionCount}  •  " +
+                $"Ortalama Net: {evaluation.AverageNet:F2}  •  " +
+                $"Durum: {calibrationState}{statusDetail}";
+
+            Brush summaryBrush = evaluation.ParticipantCount == 0
+                ? new SolidColorBrush(Color.FromRgb(180, 83, 9))
+                : (evaluation.IsCalibrated
+                    ? new SolidColorBrush(Color.FromRgb(21, 128, 61))
+                    : Brushes.MidnightBlue);
+
+            SetEvalSummaryInfo(summaryText, summaryBrush);
         }
 
         // =========================================================================

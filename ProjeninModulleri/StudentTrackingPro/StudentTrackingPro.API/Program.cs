@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using StudentTrackingPro.API.Models;
+using StudentTrackingPro.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,9 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("AzureSqlConnection"), sqlServerOptions => sqlServerOptions.EnableRetryOnFailure()));
+
+builder.Services.AddScoped<IExamEvaluationAndIrtService, ExamEvaluationAndIrtService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
