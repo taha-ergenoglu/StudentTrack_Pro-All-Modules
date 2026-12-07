@@ -49,15 +49,17 @@
   - Hatalı veya eksik `Kurum ID`, `Öğrenci Numarası`, `Kitapçık Türü` ve `?` içeren cevapların manuel düzenlenmesi.
   - Doğrulama kuralları sağlandığında kaydın durumunun `Solved` (Gönderime Hazır) olarak güncellenip `PendingScanStore` üzerine yazılması.
 
-#### Paket C — Ham Verilerin Bulut Veri Tabanına İletilmesi (Çizelge: Başlamadı | Plan: 27.02.2027 – 08.03.2027)
+#### Paket C — Ham Verilerin Bulut Veri Tabanına İletilmesi (Çizelge: Tamamlandı | Plan: 27.02.2027 – 08.03.2027)
 - [ ] Kurum ve sınav listelerinin mevcut ASP.NET Core Web API uç noktalarından çekilip `MainPage` seçim kutularına bağlanması.
 - [ ] `ScanStatus.Solved` durumundaki kayıtların `OmrFormCreateDto` yapısına dönüştürülerek toplu halde REST API üzerinden bulut `Optik_Veriler` tablosuna aktarılması.
 - [ ] Başarıyla gönderilen kayıtların yerel kuyruktan ve yerel görsel depolamasından temizlenmesi; ağ hatasında güvenli yeniden deneme (retry) korunması.
 
-#### Paket D — Donanım ve Saha Kalibrasyonu (Çizelge: Başlamadı | Plan: 29.12.2026 – 12.01.2027)
-- [ ] 3D yazıcı ile telefon standının donanımsal üretiminin tamamlanması.
+#### Paket D — Otonom Kağıt Beslemeli Donanım ve Saha Kalibrasyonu (Çizelge: Başlamadı | Plan: 29.12.2026 – 12.01.2027)
+- [ ] 3D yazıcı ile telefon standı, kağıt tepsisi ve silindirli otomatik besleme gövdesinin üretilmesi.
+- [ ] Kağıt çekme motoru, sürücü devresi, kağıt konum sensörü (IR) ve sabit LED aydınlatma devresinin kurulması.
+- [ ] Mikrodenetleyici üzerinde yerel Wi-Fi (HTTP) veya Bluetooth (BLE) tetikleme uç noktasının (`feed-next` / `status`) yazılması.
+- [ ] `OptiScanner.Mobile` içine otonom tarama döngüsü eklenmesi: form okuma tamamlandığında donanıma sinyal gönderilmesi, yeni kağıdın yerleştiği onaylanınca otomatik olarak sonraki karenin işlenmesi.
 - [ ] Sabit kamera mesafesi ve ışık koşulları altında Android cihazda `OmrImageProcessor` eşik değerlerinin kalibre edilmesi.
-
 ---
 
 ## Tüm Proje Aşamaları (Proje Takip Çizelgesi Tam Listesi)
