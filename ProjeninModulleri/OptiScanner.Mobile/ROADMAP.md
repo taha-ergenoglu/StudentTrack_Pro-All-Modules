@@ -1,7 +1,7 @@
 # Optik ve Öğrenci Takip Sistemi — Proje Yol Haritası (`ROADMAP.md`)
 
 **Kaynak:** Optik ve Öğrenci Takip Sistemi - Proje Takip Çizelgesi  
-**Son Güncelleme:** 07.12.2026  
+**Son Güncelleme:** 11.12.2026  
 **Aktif Çalışma Klasörü Kapsamı:** `OptiScanner.Mobile` (.NET MAUI — Aşama 3 yazılım görevleri ve Aşama 6 mobil test/optimizasyon adımları)
 
 > **Ajan Kapsam Kuralı:** Bu yol haritası sistemin tamamını (Backend, Optik Masaüstü, Mobil, AI/IRT/BKT/DKT, Dershane Masaüstü) bağlam olarak içerir. `OptiScanner.Mobile` klasöründe çalışırken yalnızca **Aşama 3** kapsamındaki mobil uygulama görevlerini uygula; diğer modüllere (Aşama 4 masaüstü/Python mikroservisi veya Aşama 5 WinForms) ait kodları bu projeye ekleme.
@@ -15,7 +15,7 @@
 | 1 | Veri Tabanı ve API Altyapısının Kurulması | Backend & Veri Tabanı | 15.10.2026 – 30.11.2026 | Tamamlandı |
 | 2 | Optik Firması Masaüstü Uygulaması 1. Bölüm | Masaüstü Uygulama | 09.11.2026 – 28.12.2026 | Tamamlandı |
 | 3 | Optik Mobil Uygulaması ve Donanım Süreci | Mobil & Donanım | 29.12.2026 – 08.03.2027 | **Devam Ediyor (Yazılım Tamam, Donanım Beklemede)** |
-| 4 | Yapay Zeka Entegrasyonu ve Analiz Motoru | Yapay Zeka & Analiz | 09.03.2027 – 19.04.2027 | **Devam Ediyor (Aktif — Madde 1-3 Tamam)** |
+| 4 | Yapay Zeka Entegrasyonu ve Analiz Motoru | Yapay Zeka & Analiz | 09.03.2027 – 19.04.2027 | **Devam Ediyor (Aktif — IRT & Optik Değerlendirme Tamam)** |
 | 5 | Student Tracking Pro (Dershane Masaüstü Uygulaması) | Dershane Uygulaması | 20.04.2027 – 27.05.2027 | Başlamadı |
 | 6 | Uçtan Uca Test ve Hata Ayıklama | Test & Optimizasyon | 28.05.2027 – 09.06.2027 | Başlamadı |
 | 7 | Canlıya Alma ve Teslimat | Dağıtım & Teslimat | 10.06.2027 – 15.06.2027 | Başlamadı |
@@ -76,18 +76,19 @@
 - [ ] Mobil uygulamadan okunan ham verilerin bulut veri tabanına iletilmesi. *(Plan: 27.02.2027 – 08.03.2027 | Durum: Başlamadı)*
 
 ### Aşama 4: Yapay Zeka Entegrasyonu ve Analiz Motoru (`Yapay Zeka & Analiz`) — Devam Ediyor
-- [x] Optik masaüstü uygulamasının içine yapay zeka servisi (Google Gemini `gemini-3.5-flash-lite`) API bağlantısının kurulması. *(Gerçekleşen: 07.12.2026 — `GeminiSettingsStore`, `GeminiAnalysisService`, `OptiCenter` ayar & canlı test ekranı)*
+- [ ] Yapay zeka servisi (Google Gemini) API bağlantısının kurulması ve öğrenci bazlı analiz raporlarının üretilmesi. *(Mimari Karar — 11.12.2026: Gemini AI entegrasyonu `OptiCenter` optik okuma merkezinden kaldırılarak Aşama 5 kapsamındaki dershane uygulaması `Student Tracking Pro` tarafına taşındı.)*
 - [x] IRT (Madde Tepki Kuramı) otomatik zorluk kalibrasyon algoritmasının C# üzerinde kurgulanması *(Öğrenci yanıtlarına göre dinamik zorluk $b$, ayırt edicilik $a$ ve $\theta$ yetenek tespiti)*. *(Gerçekleşen: 07.12.2026 — `ExamEvaluationAndIrtService` + `AnalysisController`)*
 - [x] Veri tabanındaki ham optik cevaplar ile sınav kazanımlarının karşılaştırılarak doğru/yanlış ve boşların tespit edilmesi. *(Gerçekleşen: 07.12.2026 — A/B kitapçık matrisi eşleştirme ve `OptiCenter` sonuç ekranı)*
 - [ ] BKT (Bayes Bilgi İzleme) algoritmasının zaman serisi analizi için sisteme entegre edilmesi *(Öğrenme, Unutma ve Tahmin parametreleri)*. *(Plan: 17.03.2027 – 24.03.2027)*
 - [ ] Öğrencinin geçmiş sınav eksiklerinin veri tabanından çekilmesi. *(Plan: 25.03.2027 – 31.03.2027)*
 - [ ] DKT (Derin Bilgi İzleme) için Python (PyTorch/TensorFlow) tabanlı mikroservis altyapısının kurulması *(Gelecek sınav başarısı tahmini ve API entegrasyonu)*. *(Plan: 25.03.2027 – 05.04.2027)*
-- [ ] Öğrenci adı yerine anonimleştirilmiş kimlikler kullanılarak hazırlanan verilerin AI servisine gönderilmesini sağlayan prompt algoritmasının yazılması. *(Plan: 01.04.2027 – 12.04.2027)*
+- [ ] Öğrenci adı yerine anonimleştirilmiş kimlikler kullanılarak hazırlanan verilerin AI servisine gönderilmesini sağlayan prompt algoritmasının yazılması (`Student Tracking Pro` / API). *(Plan: 01.04.2027 – 12.04.2027)*
 - [ ] AI servisinden dönen analiz sonucunun `AI_Analizleri` tablosuna kaydedilmesi. *(Plan: 13.04.2027 – 19.04.2027)*
 
 ### Aşama 5: Student Tracking Pro — Dershane Masaüstü Uygulaması (`Dershane Uygulaması`) — Başlamadı
 - [ ] Dershane yöneticisi veya öğretmeni için `Kurum ID` bazlı filtreleme yapan giriş (Login) ekranının kodlanması. *(Plan: 20.04.2027 – 26.04.2027)*
-- [ ] Öğrenci listesinin, geçmiş sınav sonuçlarının ve yapay zeka analizlerinin görüntüleneceği ekranların tasarlanması. *(Plan: 27.04.2027 – 09.05.2027)*
+- [ ] Kuruma öğrenci ekleme (tekli kayıt ve Excel/panodan `[Öğrenci No | Ad Soyad]` toplu öğrenci yapıştırma) ile öğrenci yönetim modülünün eklenmesi. *(Mimari Karar — 11.12.2026, Seçenek B: Öğrenci kayıt ve toplu aktarım işlemleri `OptiCenter`'dan kaldırılarak `Student Tracking Pro` kapsamına taşındı; `OptiCenter` tarafında yalnızca Kurum Yönetimi bırakıldı.)*
+- [ ] Öğrenci listesinin, geçmiş sınav sonuçlarının ve Google Gemini yapay zeka analizlerinin üretilip görüntüleneceği ekranların tasarlanması. *(Plan: 27.04.2027 – 09.05.2027)*
 - [ ] Öğretmenin analiz sonuçlarına bakarak arayüz üzerinden manuel veya otomatik ödev ataması yapacağı modülün eklenmesi. *(Plan: 10.05.2027 – 19.05.2027)*
 - [ ] Oluşturulan ödevin ve karne sonucunun WhatsApp API veya WhatsApp Web formatı kullanılarak veliye iletilmesini sağlayan butonun kodlanması. *(Plan: 20.05.2027 – 27.05.2027)*
 
