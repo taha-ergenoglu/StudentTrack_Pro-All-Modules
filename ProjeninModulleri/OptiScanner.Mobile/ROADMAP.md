@@ -1,7 +1,7 @@
 # Optik ve Öğrenci Takip Sistemi — Proje Yol Haritası (`ROADMAP.md`)
 
 **Kaynak:** Optik ve Öğrenci Takip Sistemi - Proje Takip Çizelgesi  
-**Son Güncelleme:** 05.12.2026  
+**Son Güncelleme:** 07.12.2026  
 **Aktif Çalışma Klasörü Kapsamı:** `OptiScanner.Mobile` (.NET MAUI — Aşama 3 yazılım görevleri ve Aşama 6 mobil test/optimizasyon adımları)
 
 > **Ajan Kapsam Kuralı:** Bu yol haritası sistemin tamamını (Backend, Optik Masaüstü, Mobil, AI/IRT/BKT/DKT, Dershane Masaüstü) bağlam olarak içerir. `OptiScanner.Mobile` klasöründe çalışırken yalnızca **Aşama 3** kapsamındaki mobil uygulama görevlerini uygula; diğer modüllere (Aşama 4 masaüstü/Python mikroservisi veya Aşama 5 WinForms) ait kodları bu projeye ekleme.
@@ -14,8 +14,8 @@
 | :---: | :--- | :--- | :--- | :--- |
 | 1 | Veri Tabanı ve API Altyapısının Kurulması | Backend & Veri Tabanı | 15.10.2026 – 30.11.2026 | Tamamlandı |
 | 2 | Optik Firması Masaüstü Uygulaması 1. Bölüm | Masaüstü Uygulama | 09.11.2026 – 28.12.2026 | Tamamlandı |
-| 3 | Optik Mobil Uygulaması ve Donanım Süreci | Mobil & Donanım | 29.12.2026 – 08.03.2027 | **Devam Ediyor (Aktif)** |
-| 4 | Yapay Zeka Entegrasyonu ve Analiz Motoru | Yapay Zeka & Analiz | 09.03.2027 – 19.04.2027 | Başlamadı |
+| 3 | Optik Mobil Uygulaması ve Donanım Süreci | Mobil & Donanım | 29.12.2026 – 08.03.2027 | **Devam Ediyor (Yazılım Tamam, Donanım Beklemede)** |
+| 4 | Yapay Zeka Entegrasyonu ve Analiz Motoru | Yapay Zeka & Analiz | 09.03.2027 – 19.04.2027 | **Devam Ediyor (Aktif — Madde 1-3 Tamam)** |
 | 5 | Student Tracking Pro (Dershane Masaüstü Uygulaması) | Dershane Uygulaması | 20.04.2027 – 27.05.2027 | Başlamadı |
 | 6 | Uçtan Uca Test ve Hata Ayıklama | Test & Optimizasyon | 28.05.2027 – 09.06.2027 | Başlamadı |
 | 7 | Canlıya Alma ve Teslimat | Dağıtım & Teslimat | 10.06.2027 – 15.06.2027 | Başlamadı |
@@ -37,22 +37,14 @@
 - [ ] `OmrImageProcessor` (OpenCV) üzerinden gerçek optik form görüntülerinde `Kurum ID`, `Öğrenci No` (5 hane), `Kitapçık Türü` ve cevap şıklarının kararlı biçimde okunmasının doğrulanması.
 - [ ] Galeri ve kamera akışında işaretlenmiş önizleme görselinin (`.jpg`) yerel dizine kaydedilmesi ve şüpheli/okunamayan alanların (`?`) doğru raporlanması.
 
-#### Paket B — Manuel Müdahale / Askıda Kalanlar Ekranları (Çizelge: Devam Ediyor | Plan: 15.02.2027 – 26.02.2027)
-> **Sıradaki İlk Kodlama Görevi:** `PendingScansPage` içinde henüz herhangi bir geliştirme yapılmadı.
-- [ ] **Adım B1 (`PendingScansPage`):**
-  - `ScanStatus.Pending` durumundaki kayıtları koyu tema (`#121212` arka plan, `#1E1E1E` kartlar) ile listeleme.
-  - Kart üzerinde öğrenci numarası, kitapçık türü, tarama tarihi, şüpheli işaret sayısı, "İncele ve Düzenle" ve "Sil" butonları.
-  - Onaylı silme işlemi sonrası hem JSON kaydının hem de ilgili görsel dosyasının silinip listenin yenilenmesi.
-  - `MauiProgram.cs` (`AddTransient<PendingScansPage>()`) ve `AppShell.xaml.cs` (`Routing.RegisterRoute`) kayıtlarının eklenmesi; `MainPage` içindeki `BtnOpenPendingScans_Clicked` bağlantısının tamamlanması.
-- [ ] **Adım B2 (`ManualReviewPage`):**
-  - Seçilen `PendingOpticalScan` kaydının işaretlenmiş form görüntüsünü yakınlaştırılabilir/net şekilde gösterme.
-  - Hatalı veya eksik `Kurum ID`, `Öğrenci Numarası`, `Kitapçık Türü` ve `?` içeren cevapların manuel düzenlenmesi.
-  - Doğrulama kuralları sağlandığında kaydın durumunun `Solved` (Gönderime Hazır) olarak güncellenip `PendingScanStore` üzerine yazılması.
+#### Paket B — Manuel Müdahale / Askıda Kalanlar Ekranları (Çizelge: Tamamlandı | Plan: 15.02.2027 – 26.02.2027)
+- [x] **Adım B1 (`PendingScansPage`):** Çoklu seçim, toplu/tekli onaylı silme, `MauiProgram.cs` ve `AppShell.xaml.cs` kayıtları tamamlandı.
+- [x] **Adım B2 (`ManualReviewPage`):** Yakınlaştırılabilir görsel, canlı doğrulama, kullanıcı onaylı kaydetme ve soft tema tamamlandı.
 
 #### Paket C — Ham Verilerin Bulut Veri Tabanına İletilmesi (Çizelge: Tamamlandı | Plan: 27.02.2027 – 08.03.2027)
-- [ ] Kurum ve sınav listelerinin mevcut ASP.NET Core Web API uç noktalarından çekilip `MainPage` seçim kutularına bağlanması.
-- [ ] `ScanStatus.Solved` durumundaki kayıtların `OmrFormCreateDto` yapısına dönüştürülerek toplu halde REST API üzerinden bulut `Optik_Veriler` tablosuna aktarılması.
-- [ ] Başarıyla gönderilen kayıtların yerel kuyruktan ve yerel görsel depolamasından temizlenmesi; ağ hatasında güvenli yeniden deneme (retry) korunması.
+- [x] Kurum (`GET: api/Institution`), sınav (`GET: api/Exam`) ve öğrenci (`GET: api/Student/institution/{id}`) listelerinin `StudentTrackingApiService` üzerinden çekilip `MainPage` seçim kutularına bağlanması.
+- [x] `ScanStatus.Solved` durumundaki kayıtların `OmrSyncService` ile `OmrFormCreateDto` yapısına dönüştürülerek toplu halde `POST: api/OMRForm` ucuna aktarılması.
+- [x] Başarıyla gönderilen kayıtların yerel kuyruktan ve `.jpg` dosyasından temizlenmesi; ağ/öğrenci hatasında kuyrukta korunması.
 
 #### Paket D — Otonom Kağıt Beslemeli Donanım ve Saha Kalibrasyonu (Çizelge: Başlamadı | Plan: 29.12.2026 – 12.01.2027)
 - [ ] 3D yazıcı ile telefon standı, kağıt tepsisi ve silindirli otomatik besleme gövdesinin üretilmesi.
@@ -83,10 +75,10 @@
 - [~] Görüntü kalitesi kaynaklı okunamayan veya hatalı kağıtlar için uygulamanın içine "Manuel Müdahale (Askıda Kalanlar)" ekranının eklenmesi. *(Plan: 15.02.2027 – 26.02.2027 | Durum: Başlamadı)*
 - [ ] Mobil uygulamadan okunan ham verilerin bulut veri tabanına iletilmesi. *(Plan: 27.02.2027 – 08.03.2027 | Durum: Başlamadı)*
 
-### Aşama 4: Yapay Zeka Entegrasyonu ve Analiz Motoru (`Yapay Zeka & Analiz`) — Başlamadı
-- [ ] Optik masaüstü uygulamasının içine yapay zeka servisi (OpenAI vb.) API bağlantısının kurulması. *(Plan: 09.03.2027 – 16.03.2027)*
-- [ ] IRT (Madde Tepki Kuramı) otomatik zorluk kalibrasyon algoritmasının C# üzerinde kurgulanması *(Öğrenci yanıtlarına göre dinamik zorluk tespiti)*. *(Plan: 09.03.2027 – 16.03.2027)*
-- [ ] Veri tabanındaki ham optik cevaplar ile sınav kazanımlarının karşılaştırılarak doğru/yanlış ve boşların tespit edilmesi. *(Plan: 17.03.2027 – 24.03.2027)*
+### Aşama 4: Yapay Zeka Entegrasyonu ve Analiz Motoru (`Yapay Zeka & Analiz`) — Devam Ediyor
+- [x] Optik masaüstü uygulamasının içine yapay zeka servisi (Google Gemini `gemini-3.5-flash-lite`) API bağlantısının kurulması. *(Gerçekleşen: 07.12.2026 — `GeminiSettingsStore`, `GeminiAnalysisService`, `OptiCenter` ayar & canlı test ekranı)*
+- [x] IRT (Madde Tepki Kuramı) otomatik zorluk kalibrasyon algoritmasının C# üzerinde kurgulanması *(Öğrenci yanıtlarına göre dinamik zorluk $b$, ayırt edicilik $a$ ve $\theta$ yetenek tespiti)*. *(Gerçekleşen: 07.12.2026 — `ExamEvaluationAndIrtService` + `AnalysisController`)*
+- [x] Veri tabanındaki ham optik cevaplar ile sınav kazanımlarının karşılaştırılarak doğru/yanlış ve boşların tespit edilmesi. *(Gerçekleşen: 07.12.2026 — A/B kitapçık matrisi eşleştirme ve `OptiCenter` sonuç ekranı)*
 - [ ] BKT (Bayes Bilgi İzleme) algoritmasının zaman serisi analizi için sisteme entegre edilmesi *(Öğrenme, Unutma ve Tahmin parametreleri)*. *(Plan: 17.03.2027 – 24.03.2027)*
 - [ ] Öğrencinin geçmiş sınav eksiklerinin veri tabanından çekilmesi. *(Plan: 25.03.2027 – 31.03.2027)*
 - [ ] DKT (Derin Bilgi İzleme) için Python (PyTorch/TensorFlow) tabanlı mikroservis altyapısının kurulması *(Gelecek sınav başarısı tahmini ve API entegrasyonu)*. *(Plan: 25.03.2027 – 05.04.2027)*

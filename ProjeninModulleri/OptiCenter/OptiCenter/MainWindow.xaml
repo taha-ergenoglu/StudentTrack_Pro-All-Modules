@@ -8,13 +8,14 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0"/>
             <ColumnDefinition Width="260"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- SOL NAVİGASYON MENÜSÜ -->
         <materialDesign:Card Grid.Column="0" Background="{DynamicResource MaterialDesign.Brush.Primary}" 
-                             Foreground="White" UniformCornerRadius="0" VerticalAlignment="Stretch">
+                             Foreground="White" UniformCornerRadius="0" Grid.ColumnSpan="2">
             <StackPanel Margin="15,30,15,15">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,40">
                     <materialDesign:PackIcon Kind="Scanner" Width="36" Height="36" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -37,7 +38,7 @@
         </materialDesign:Card>
 
         <!-- SAĞ ANA ÇALIŞMA ALANI -->
-        <Grid Grid.Column="1" Margin="25">
+        <Grid Grid.Column="2" Margin="25,25,25,25">
 
             <!-- ========================================================================= -->
             <!-- EKRAN 1: SINAV VE CEVAP ANAHTARI TANIMLAMA (Varsayılan Açık)              -->

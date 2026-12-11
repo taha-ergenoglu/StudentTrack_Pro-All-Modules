@@ -1,0 +1,121 @@
+Ders;A Kitapçığı Soru No;B Kitapçığı Soru No;Doğru Cevap;Kazanım
+Türkçe;1;3;A;Sözcükte Anlam
+Türkçe;2;1;C;Sözcükte Anlam
+Türkçe;3;4;B;Cümlede Anlam
+Türkçe;4;2;D;Cümlede Anlam
+Türkçe;5;7;E;Paragrafta Ana Düşünce
+Türkçe;6;5;A;Paragrafta Ana Düşünce
+Türkçe;7;8;C;Paragrafta Yardımcı Düşünce
+Türkçe;8;6;D;Paragrafta Yardımcı Düşünce
+Türkçe;9;11;B;Paragraf Yapısı
+Türkçe;10;9;E;Paragraf Yapısı
+Türkçe;11;12;A;Anlatım Biçimleri
+Türkçe;12;10;C;Düşünceyi Geliştirme Yolları
+Türkçe;13;15;D;Ses Bilgisi
+Türkçe;14;13;B;Ses Bilgisi
+Türkçe;15;16;E;Yazım Kuralları
+Türkçe;16;14;A;Yazım Kuralları
+Türkçe;17;19;C;Noktalama İşaretleri
+Türkçe;18;17;D;Noktalama İşaretleri
+Türkçe;19;20;B;Sözcükte Yapı
+Türkçe;20;18;E;Sözcük Türleri (İsim - Sıfat)
+Türkçe;21;23;A;Sözcük Türleri (Zamir - Zarf)
+Türkçe;22;21;C;Fiiller ve Fiilimsiler
+Türkçe;23;24;D;Fiilde Çatı
+Türkçe;24;22;B;Cümlenin Ögeleri
+Türkçe;25;27;E;Cümle Türleri
+Türkçe;26;25;A;Anlatım Bozuklukları
+Türkçe;27;28;C;Paragrafta Anlam Bütünlüğü
+Türkçe;28;26;D;Paragrafta Anlam Bütünlüğü
+Türkçe;29;31;B;Paragrafta Çıkarım Yapma
+Türkçe;30;29;E;Paragrafta Çıkarım Yapma
+Türkçe;31;32;A;Çoklu Paragraf Analizi
+Türkçe;32;30;C;Çoklu Paragraf Analizi
+Türkçe;33;35;D;Söz Öbeklerinde Anlam
+Türkçe;34;33;B;Deyim ve Atasözleri
+Türkçe;35;36;E;Paragrafta Akışı Bozan Cümle
+Türkçe;36;34;A;Paragraf Tamamlama
+Türkçe;37;39;C;Cümle Birleştirme
+Türkçe;38;37;D;Kesin Yargı Çıkarma
+Türkçe;39;40;B;Paragrafta Kavram Eşleştirme
+Türkçe;40;38;E;Paragrafta Yazarın Tutumu
+Sosyal Bilimler;41;43;B;İlk ve Orta Çağlarda Türk Dünyası
+Sosyal Bilimler;42;41;D;Türk-İslam Devletleri Tarihi
+Sosyal Bilimler;43;44;A;Osmanlı Kültür ve Medeniyeti
+Sosyal Bilimler;44;42;C;Milli Mücadele Hazırlık Dönemi
+Sosyal Bilimler;45;46;E;Atatürk İlkeleri ve İnkılapları
+Sosyal Bilimler;46;45;B;Doğa ve İnsan - Coğrafi Konum
+Sosyal Bilimler;47;49;D;Harita Bilgisi
+Sosyal Bilimler;48;47;A;İklim Elemanları ve Büyük İklimler
+Sosyal Bilimler;49;50;C;Nüfus ve Yerleşme
+Sosyal Bilimler;50;48;E;Doğal Afetler
+Sosyal Bilimler;51;53;A;Felsefeyi Tanıma
+Sosyal Bilimler;52;51;C;Bilgi Felsefesi
+Sosyal Bilimler;53;54;D;Varlık Felsefesi
+Sosyal Bilimler;54;52;B;Ahlak Felsefesi
+Sosyal Bilimler;55;56;E;Siyaset ve Sanat Felsefesi
+Sosyal Bilimler;56;55;A;Bilgi ve İnanç
+Sosyal Bilimler;57;59;C;İslam ve İbadet
+Sosyal Bilimler;58;57;D;Ahlak ve Değerler
+Sosyal Bilimler;59;60;B;Kuran ve Yorumu
+Sosyal Bilimler;60;58;E;Din, Kültür ve Medeniyet
+Temel Matematik;61;63;C;Temel Kavramlar
+Temel Matematik;62;61;A;Sayı Basamakları
+Temel Matematik;63;64;D;Bölme ve Bölünebilme
+Temel Matematik;64;62;B;EBOB - EKOK
+Temel Matematik;65;67;E;Rasyonel Sayılar
+Temel Matematik;66;65;A;Basit Eşitsizlikler
+Temel Matematik;67;68;C;Mutlak Değer
+Temel Matematik;68;66;D;Üslü Sayılar
+Temel Matematik;69;71;B;Köklü Sayılar
+Temel Matematik;70;69;E;Çarpanlara Ayırma
+Temel Matematik;71;72;A;Oran - Orantı
+Temel Matematik;72;70;C;Denklem Çözme
+Temel Matematik;73;75;D;Sayı ve Kesir Problemleri
+Temel Matematik;74;73;B;Yaş Problemleri
+Temel Matematik;75;76;E;Yüzde, Kar ve Zarar Problemleri
+Temel Matematik;76;74;A;Hareket Problemleri
+Temel Matematik;77;79;C;Karışım Problemleri
+Temel Matematik;78;77;D;Grafik Problemleri
+Temel Matematik;79;80;B;Kümeler
+Temel Matematik;80;78;E;Mantık
+Temel Matematik;81;83;A;Fonksiyonlar
+Temel Matematik;82;81;C;Fonksiyonlar
+Temel Matematik;83;84;D;Polinomlar
+Temel Matematik;84;82;B;İkinci Dereceden Denklemler
+Temel Matematik;85;87;E;Permütasyon ve Kombinasyon
+Temel Matematik;86;85;A;Binom ve Olasılık
+Temel Matematik;87;88;C;Veri ve İstatistik
+Temel Matematik;88;86;D;Doğruda ve Üçgende Açılar
+Temel Matematik;89;91;B;Özel Üçgenler
+Temel Matematik;90;89;E;Açıortay ve Kenarortay
+Temel Matematik;91;92;A;Üçgende Eşlik ve Benzerlik
+Temel Matematik;92;90;C;Üçgende Alan
+Temel Matematik;93;95;D;Çokgenler
+Temel Matematik;94;93;B;Dörtgenler (Yamuk - Paralelkenar)
+Temel Matematik;95;96;E;Eşkenar Dörtgen ve Dikdörtgen
+Temel Matematik;96;94;A;Kare ve Deltoid
+Temel Matematik;97;99;C;Çember ve Daire
+Temel Matematik;98;97;D;Analitik Geometri
+Temel Matematik;99;100;B;Katı Cisimler (Prizma - Piramit)
+Temel Matematik;100;98;E;Katı Cisimler (Silindir - Küre)
+Fen Bilimleri;101;103;D;Fizik Bilimine Giriş ve Madde Özellikleri
+Fen Bilimleri;102;101;A;Hareket ve Kuvvet
+Fen Bilimleri;103;104;C;İş, Güç ve Enerji
+Fen Bilimleri;104;102;B;Isı, Sıcaklık ve Genleşme
+Fen Bilimleri;105;107;E;Elektrostatik ve Elektrik Akımı
+Fen Bilimleri;106;105;A;Basınç ve Kaldırma Kuvveti
+Fen Bilimleri;107;108;D;Optik ve Dalgalar
+Fen Bilimleri;108;106;C;Kimya Bilimi ve Atom Yapısı
+Fen Bilimleri;109;111;B;Periyodik Sistem
+Fen Bilimleri;110;109;E;Kimyasal Türler Arası Etkileşimler
+Fen Bilimleri;111;112;A;Maddenin Halleri ve Gazlar
+Fen Bilimleri;112;110;D;Doğa ve Kimya - Mol Kavramı
+Fen Bilimleri;113;115;C;Kimyasal Hesaplamalar ve Karışımlar
+Fen Bilimleri;114;113;B;Asitler, Bazlar ve Tuzlar
+Fen Bilimleri;115;116;E;Canlıların Ortak Özellikleri ve Temel Bileşenler
+Fen Bilimleri;116;114;A;Hücre ve Organeller
+Fen Bilimleri;117;119;D;Canlıların Sınıflandırılması
+Fen Bilimleri;118;117;C;Mitoz ve Mayoz Bölünme
+Fen Bilimleri;119;120;B;Kalıtım
+Fen Bilimleri;120;118;E;Ekosistem Ekolojisi
