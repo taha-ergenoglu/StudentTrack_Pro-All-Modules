@@ -12,17 +12,11 @@ namespace OptiScanner.Mobile
         private readonly IStudentTrackingApiService _apiService;
         private readonly IOmrSyncService _syncService;
         private readonly OmrImageProcessor _omrProcessor = new();
-        private readonly Dictionary<string, int> _studentIdByStudentNo = new(StringComparer.OrdinalIgnoreCase);
 
         private PendingOpticalScan? _lastScan;
-        private CancellationTokenSource? _studentLoadCts;
-        private int _studentLoadVersion;
         private bool _isInitialListsLoaded;
         private bool _isLoadingLists;
-        private bool _suppressInstitutionSelectionChanged;
         private bool _isProcessing;
-
-        public IReadOnlyDictionary<string, int> CurrentStudentMap => _studentIdByStudentNo;
 
         public MainPage(
             PendingScanStore scanStore,
@@ -188,53 +182,13 @@ namespace OptiScanner.Mobile
                         ? institutions.FirstOrDefault(i => i.Id == previousInstitutionId.Value)
                         : null;
 
-                    _suppressInstitutionSelectionChanged = true;
-                    try
-                    {
-                        PckInstitution.ItemsSource = institutions;
-                        PckInstitution.SelectedItem = matchingInstitution;
-                    }
-                    finally
-                    {
-                        _suppressInstitutionSelectionChanged = false;
-                    }
-
-                    if (matchingInstitution is not null)
-                    {
-                        await LoadStudentsForInstitutionAsync(matchingInstitution, showAlertOnError: false, errorParts);
-                    }
-                    else
-                    {
-                        CancelPendingStudentLoad();
-                        _studentIdByStudentNo.Clear();
-
-                        if (institutions.Count > 0)
-                        {
-                            LblInstitutionStudentsStatus.Text = "Kurum seçildiğinde öğrenci listesi yüklenecektir.";
-                            LblInstitutionStudentsStatus.TextColor = Color.FromArgb("#526071");
-                        }
-                        else if (examsLoaded && exams.Count == 0)
-                        {
-                            LblInstitutionStudentsStatus.Text =
-                                "Kurum veya sınav verisi bulunamadı (sunucu kapalıysa kontrol edip yenileyin).";
-                            LblInstitutionStudentsStatus.TextColor = Color.FromArgb("#8C4A0E");
-                        }
-                        else
-                        {
-                            LblInstitutionStudentsStatus.Text = "Kayıtlı kurum bulunamadı.";
-                            LblInstitutionStudentsStatus.TextColor = Color.FromArgb("#526071");
-                        }
-                    }
+                    PckInstitution.ItemsSource = institutions;
+                    PckInstitution.SelectedItem = matchingInstitution;
                 }
                 else
                 {
                     _ = institutionsTask.Exception;
                     errorParts.Add("kurum listesi");
-                    if (_studentIdByStudentNo.Count == 0)
-                    {
-                        LblInstitutionStudentsStatus.Text = "Sunucuya erişilemediği için kurum listesi yüklenemedi.";
-                        LblInstitutionStudentsStatus.TextColor = Color.FromArgb("#8C4A0E");
-                    }
                 }
 
                 if (examsLoaded)
@@ -266,8 +220,6 @@ namespace OptiScanner.Mobile
             catch (Exception ex)
             {
                 SetListsLoading(false);
-                LblInstitutionStudentsStatus.Text = "Sunucu bağlantısı kurulamadı.";
-                LblInstitutionStudentsStatus.TextColor = Color.FromArgb("#8C4A0E");
                 await DisplayAlert(
                     "Bağlantı Uyarısı",
                     $"Sunucu verileri yüklenirken bir sorun oluştu ({ex.Message}). Yerel kuyruk çalışmaya devam ediyor.",
@@ -287,109 +239,6 @@ namespace OptiScanner.Mobile
             BtnRefreshLists.IsEnabled = !isLoading;
             PckInstitution.IsEnabled = !isLoading;
             PckExam.IsEnabled = !isLoading;
-        }
-
-        private async void PckInstitution_SelectedIndexChanged(object? sender, EventArgs e)
-        {
-            if (_suppressInstitutionSelectionChanged)
-                return;
-
-            if (PckInstitution.SelectedItem is Institution selectedInstitution && selectedInstitution.Id > 0)
-            {
-                await LoadStudentsForInstitutionAsync(selectedInstitution, showAlertOnError: true);
-            }
-            else
-            {
-                CancelPendingStudentLoad();
-                _studentIdByStudentNo.Clear();
-                LblInstitutionStudentsStatus.Text = "Kurum seçildiğinde öğrenci listesi yüklenecektir.";
-                LblInstitutionStudentsStatus.TextColor = Color.FromArgb("#526071");
-            }
-        }
-
-        private void CancelPendingStudentLoad()
-        {
-            _studentLoadVersion++;
-            _studentLoadCts?.Cancel();
-            _studentLoadCts = null;
-        }
-
-        private async Task LoadStudentsForInstitutionAsync(
-            Institution selectedInstitution,
-            bool showAlertOnError,
-            List<string>? errorCollector = null)
-        {
-            CancelPendingStudentLoad();
-            int loadVersion = _studentLoadVersion;
-            using CancellationTokenSource cts = new();
-            _studentLoadCts = cts;
-            CancellationToken cancellationToken = cts.Token;
-
-            LblInstitutionStudentsStatus.Text = $"'{selectedInstitution.Name}' kurumu için öğrenciler yükleniyor...";
-            LblInstitutionStudentsStatus.TextColor = Color.FromArgb("#526071");
-
-            try
-            {
-                List<StudentItem> students = await _apiService.GetStudentsByInstitutionAsync(
-                    selectedInstitution.Id,
-                    cancellationToken) ?? new List<StudentItem>();
-
-                if (loadVersion != _studentLoadVersion)
-                    return;
-
-                _studentIdByStudentNo.Clear();
-                foreach (StudentItem student in students)
-                {
-                    string studentNo = student.StudentNo?.Trim() ?? string.Empty;
-                    if (!string.IsNullOrEmpty(studentNo) && student.Id > 0)
-                    {
-                        _studentIdByStudentNo[studentNo] = student.Id;
-                    }
-                }
-
-                if (_studentIdByStudentNo.Count > 0)
-                {
-                    LblInstitutionStudentsStatus.Text =
-                        $"Seçili kurumda {_studentIdByStudentNo.Count} öğrenci eşleştirmeye hazır.";
-                    LblInstitutionStudentsStatus.TextColor = Color.FromArgb("#1B5E3F");
-                }
-                else
-                {
-                    LblInstitutionStudentsStatus.Text = "Seçili kurumda kayıtlı öğrenci bulunamadı.";
-                    LblInstitutionStudentsStatus.TextColor = Color.FromArgb("#8C4A0E");
-                }
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                // Kullanıcı farklı bir kuruma geçtiği için önceki yükleme iptal edildi.
-            }
-            catch (Exception)
-            {
-                if (loadVersion != _studentLoadVersion)
-                    return;
-
-                _studentIdByStudentNo.Clear();
-                LblInstitutionStudentsStatus.Text =
-                    "Öğrenci listesi sunucudan alınamadı. Bağlantıyı kontrol edip yenileyin.";
-                LblInstitutionStudentsStatus.TextColor = Color.FromArgb("#8C4A0E");
-
-                errorCollector?.Add("öğrenci listesi");
-
-                if (showAlertOnError)
-                {
-                    await DisplayAlert(
-                        "Bağlantı Uyarısı",
-                        $"'{selectedInstitution.Name}' kurumuna ait öğrenci listesi alınamadı. Lütfen API sunucusunun çalıştığından emin olun.",
-                        "Tamam");
-                }
-            }
-            finally
-            {
-                if (ReferenceEquals(_studentLoadCts, cts))
-                {
-                    _studentLoadCts = null;
-                }
-            }
         }
 
         // 1. KAMERA İLE ÇEK BUTONU
@@ -604,17 +453,12 @@ namespace OptiScanner.Mobile
                 {
                     await DisplayAlert(
                         "Kurum Seçilmedi",
-                        "Hazır optik formları göndermeden önce lütfen öğrenci eşleştirmesi için bir kurum seçin.",
+                        "Hazır optik formları göndermeden önce lütfen bir kurum seçin.",
                         "Tamam");
                     return;
                 }
 
-                if (_studentLoadCts is not null || CurrentStudentMap.Count == 0)
-                {
-                    await LoadStudentsForInstitutionAsync(selectedInstitution, showAlertOnError: false);
-                }
-
-                OmrBatchSyncResult syncResult = await _syncService.SyncReadyScansAsync(CurrentStudentMap);
+                OmrBatchSyncResult syncResult = await _syncService.SyncReadyScansAsync(selectedInstitution.Id);
 
                 await RefreshQueueCountsAsync();
 

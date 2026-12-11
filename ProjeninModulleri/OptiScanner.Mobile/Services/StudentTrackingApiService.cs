@@ -59,28 +59,6 @@ namespace OptiScanner.Mobile.Services
             return items;
         }
 
-        public async Task<List<StudentItem>> GetStudentsByInstitutionAsync(int institutionId, CancellationToken cancellationToken = default)
-        {
-            if (institutionId <= 0)
-            {
-                return new List<StudentItem>();
-            }
-
-            using var response = await _httpClient.GetAsync($"api/Student/institution/{institutionId}", cancellationToken);
-            response.EnsureSuccessStatusCode();
-
-            var items = await response.Content.ReadFromJsonAsync<List<StudentItem>>(_jsonOptions, cancellationToken)
-                        ?? new List<StudentItem>();
-
-            foreach (var item in items)
-            {
-                item.StudentNo ??= string.Empty;
-                item.NameSurname ??= string.Empty;
-            }
-
-            return items;
-        }
-
         public async Task<(bool IsSuccess, string? ErrorMessage)> SubmitOmrFormAsync(
             OmrFormCreateDto dto,
             CancellationToken cancellationToken = default)
@@ -90,9 +68,9 @@ namespace OptiScanner.Mobile.Services
                 return (false, "Gönderilecek optik form verisi boş.");
             }
 
-            if (dto.ExamId <= 0 || dto.StudentId <= 0)
+            if (dto.ExamId <= 0 || dto.InstitutionId <= 0 || string.IsNullOrWhiteSpace(dto.StudentNo))
             {
-                return (false, "Geçersiz sınav veya öğrenci kimliği.");
+                return (false, "Geçersiz sınav, kurum veya öğrenci numarası.");
             }
 
             try

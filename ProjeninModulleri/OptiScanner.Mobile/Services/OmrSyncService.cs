@@ -4,7 +4,7 @@ namespace OptiScanner.Mobile.Services
 {
     /// <summary>
     /// Yerel kuyrukta gönderime hazır (ScanStatus.Solved) durumdaki optik formları
-    /// seçili kurumdaki öğrenci numaralarıyla eşleştirerek API'ye gönderen ve
+    /// seçili kurum kimliği ve öğrenci numarasıyla API'ye gönderen,
     /// yalnızca başarıyla iletilen formları yerel depolamadan silen servis.
     /// </summary>
     public sealed class OmrSyncService : IOmrSyncService
@@ -23,9 +23,17 @@ namespace OptiScanner.Mobile.Services
         }
 
         public async Task<OmrBatchSyncResult> SyncReadyScansAsync(
-            IReadOnlyDictionary<string, int> studentIdByStudentNo,
+            int institutionId,
             CancellationToken cancellationToken = default)
         {
+            if (institutionId <= 0)
+            {
+                return new OmrBatchSyncResult
+                {
+                    SummaryMessage = "Gönderim için geçerli bir kurum seçilmelidir."
+                };
+            }
+
             await _syncLock.WaitAsync(cancellationToken);
             try
             {
@@ -37,10 +45,6 @@ namespace OptiScanner.Mobile.Services
                     return new OmrBatchSyncResult
                     {
                         TotalReadyCount = 0,
-                        SentCount = 0,
-                        MissingStudentCount = 0,
-                        FailedApiOrNetworkCount = 0,
-                        LastErrorMessage = null,
                         SummaryMessage = "Gönderime hazır optik form bulunmuyor."
                     };
                 }
@@ -54,11 +58,8 @@ namespace OptiScanner.Mobile.Services
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    string? studentNo = scan.StudentNo?.Trim();
-                    if (studentIdByStudentNo is null
-                        || string.IsNullOrEmpty(studentNo)
-                        || !studentIdByStudentNo.TryGetValue(studentNo, out int studentId)
-                        || studentId <= 0)
+                    string studentNo = scan.StudentNo?.Trim() ?? string.Empty;
+                    if (string.IsNullOrEmpty(studentNo))
                     {
                         missingStudentCount++;
                         continue;
@@ -67,7 +68,8 @@ namespace OptiScanner.Mobile.Services
                     var dto = new OmrFormCreateDto
                     {
                         ExamId = scan.ExamId,
-                        StudentId = studentId,
+                        InstitutionId = institutionId,
+                        StudentNo = studentNo,
                         BookletType = string.IsNullOrWhiteSpace(scan.BookletType) ? "A" : scan.BookletType.Trim(),
                         MarkedAnswer = scan.Answers ?? string.Empty
                     };
@@ -134,14 +136,10 @@ namespace OptiScanner.Mobile.Services
             string? lastErrorMessage)
         {
             if (totalReadyCount == 0)
-            {
                 return "Gönderime hazır optik form bulunmuyor.";
-            }
 
             if (missingStudentCount == 0 && failedApiOrNetworkCount == 0)
-            {
                 return $"{sentCount} form başarıyla gönderildi.";
-            }
 
             string prefix = sentCount > 0
                 ? $"{sentCount} form başarıyla gönderildi, "
@@ -150,11 +148,11 @@ namespace OptiScanner.Mobile.Services
             string remainingPart;
             if (missingStudentCount > 0 && failedApiOrNetworkCount > 0)
             {
-                remainingPart = $"{missingStudentCount} form öğrenci bulunamadığı ve {failedApiOrNetworkCount} form sunucu/ağ hatası nedeniyle kuyrukta kaldı.";
+                remainingPart = $"{missingStudentCount} form öğrenci numarası eksik olduğu ve {failedApiOrNetworkCount} form sunucu/ağ hatası nedeniyle kuyrukta kaldı.";
             }
             else if (missingStudentCount > 0)
             {
-                remainingPart = $"{missingStudentCount} form öğrenci bulunamadığı için kuyrukta kaldı.";
+                remainingPart = $"{missingStudentCount} form öğrenci numarası eksik olduğu için kuyrukta kaldı.";
             }
             else
             {
@@ -162,9 +160,7 @@ namespace OptiScanner.Mobile.Services
             }
 
             if (failedApiOrNetworkCount > 0 && !string.IsNullOrWhiteSpace(lastErrorMessage))
-            {
                 return $"{prefix}{remainingPart} (Son hata: {lastErrorMessage})";
-            }
 
             return $"{prefix}{remainingPart}";
         }
