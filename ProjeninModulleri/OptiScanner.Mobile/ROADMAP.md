@@ -79,9 +79,9 @@
 - [ ] Yapay zeka servisi (Google Gemini) API bağlantısının kurulması ve öğrenci bazlı analiz raporlarının üretilmesi. *(Mimari Karar — 11.12.2026: Gemini AI entegrasyonu `OptiCenter` optik okuma merkezinden kaldırılarak Aşama 5 kapsamındaki dershane uygulaması `Student Tracking Pro` tarafına taşındı.)*
 - [x] IRT (Madde Tepki Kuramı) otomatik zorluk kalibrasyon algoritmasının C# üzerinde kurgulanması *(Öğrenci yanıtlarına göre dinamik zorluk $b$, ayırt edicilik $a$ ve $\theta$ yetenek tespiti)*. *(Gerçekleşen: 07.12.2026 — `ExamEvaluationAndIrtService` + `AnalysisController`)*
 - [x] Veri tabanındaki ham optik cevaplar ile sınav kazanımlarının karşılaştırılarak doğru/yanlış ve boşların tespit edilmesi. *(Gerçekleşen: 07.12.2026 — A/B kitapçık matrisi eşleştirme ve `OptiCenter` sonuç ekranı)*
-- [ ] BKT (Bayes Bilgi İzleme) algoritmasının zaman serisi analizi için sisteme entegre edilmesi *(Öğrenme, Unutma ve Tahmin parametreleri)*. *(Plan: 17.03.2027 – 24.03.2027)*
+- [ ] BKT (Bayes Bilgi İzleme) algoritmasının zaman serisi analizi için sisteme entegre edilmesi *(Öğrenme, Unutma ve Tahmin parametreleri — Plan: `Student Tracking Pro` arayüz tasarımından sonra, 10.05.2027 – 17.05.2027)*.
 - [ ] Öğrencinin geçmiş sınav eksiklerinin veri tabanından çekilmesi. *(Plan: 25.03.2027 – 31.03.2027)*
-- [ ] DKT (Derin Bilgi İzleme) için Python (PyTorch/TensorFlow) tabanlı mikroservis altyapısının kurulması *(Gelecek sınav başarısı tahmini ve API entegrasyonu)*. *(Plan: 25.03.2027 – 05.04.2027)*
+- [ ] DKT (Derin Bilgi İzleme) için Python (PyTorch/TensorFlow) tabanlı mikroservis altyapısının kurulması *(Gelecek sınav başarısı tahmini ve API entegrasyonu — Plan: `Student Tracking Pro` arayüz tasarımından sonra, 18.05.2027 – 25.05.2027)*.
 - [ ] Öğrenci adı yerine anonimleştirilmiş kimlikler kullanılarak hazırlanan verilerin AI servisine gönderilmesini sağlayan prompt algoritmasının yazılması (`Student Tracking Pro` / API). *(Plan: 01.04.2027 – 12.04.2027)*
 - [ ] AI servisinden dönen analiz sonucunun `AI_Analizleri` tablosuna kaydedilmesi. *(Plan: 13.04.2027 – 19.04.2027)*
 

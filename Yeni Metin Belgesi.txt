@@ -1,0 +1,31 @@
+2. Ana Ekran ve Veri Hazırlığı (MainPage.xaml.cs)
+
+Kullanıcının uygulamayı açtığında karşılaştığı akışı çıkar:
+
+OnAppearing ve Kuyruk Sayaçları: Askıda bekleyen ve gönderime hazır kayıt sayılarının nasıl anlık güncellendiği.
+Kurum, Sınav ve Öğrenci Eşleştirmesi: API'den kurum ve sınav listelerinin yükleniyor göstergesiyle çekilmesi (StudentTrackingApiService), kurum seçilince öğrencilerin filtrelenmesi.
+Görüntü Giriş Yolları: Kamera ile çekim, galeriden seçim veya test amaçlı örnek optik form üretme akışları.
+3. Görüntü İşleme Motoru (OmrImageProcessor.cs)
+
+Uygulamanın çekirdeği olan OpenCV katmanını özetle:
+
+Form üzerindeki referans noktalarının bulunması, perspektif düzeltme ve okuma bölgelerinin (Öğrenci No, Kitapçık Türü, Cevap Şıkları) tespiti.
+İşaretlenmiş önizleme görselinin (.jpg) üretilmesi ve çift işaretleme/boş/okunamayan alanların (?) nasıl işaretlendiği.
+4. Doğrulama ve Yerel Kuyruk (OmrScanValidator.cs & PendingScanStore.cs)
+
+Çevrimdışı dayanıklılığı ve veri kalitesini sağlayan katmanı anlat:
+
+OmrScanValidator: Öğrenci numarası (5 hane), kitapçık türü ve cevap dizisinin kurallara uyup uymadığının kontrol edilmesi.
+PendingScanStore: Okuma sorunsuzsa Solved, şüpheli/eksik alan varsa Pending durumuyla pending_scans.json dosyasına ve yerel görsel klasörüne nasıl kalıcı olarak kaydedildiği.
+5. Askıda Kalanlar ve Manuel Müdahale Ekranları (Pages/)
+
+Hatalı formların kurtarıldığı iki alt ekranı ayrı alt başlıklar halinde yaz:
+
+5.a. PendingScansPage.xaml.cs: Askıda bekleyen kayıtların listelenmesi, çoklu seçim (PendingScanSelectableItem), tekli/toplu onaylı silme ve düzenleme ekranına yönlendirme.
+5.b. ManualReviewPage.xaml.cs: Kaydedilmiş form görselinin yakınlaştırılarak incelenmesi, öğrenci no/kitapçık/cevap dizisi alanlarının OmrScanValidator ile canlı doğrulanarak düzeltilmesi ve kullanıcı onayıyla Solved durumuna geçirilmesi.
+6. Bulut Senkronizasyonu (StudentTrackingApiService.cs & OmrSyncService.cs)
+
+Son adımda verilerin buluta nasıl çıktığını ve temizlendiğini belgele:
+
+Solved durumundaki kayıtların OmrFormCreateDto paketine dönüştürülüp POST: api/OMRForm ucuna toplu olarak gönderilmesi.
+OmrBatchSyncResult ile özet rapor üretilmesi; başarıyla gönderilen kayıtların yerel JSON kuyruğundan ve .jpg dosyalarından silinmesi, ağ/öğrenci hatası olanların ise kuyrukta korunması.
