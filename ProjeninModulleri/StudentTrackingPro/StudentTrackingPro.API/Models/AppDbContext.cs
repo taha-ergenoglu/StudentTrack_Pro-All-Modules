@@ -13,5 +13,14 @@ namespace StudentTrackingPro.API.Models
         public DbSet<Achievement> Achievements { get; set; }
         public DbSet<OMRForm> OMRForms { get; set; }
         public DbSet<Analysis> Analyses { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Institution>()
+                .Property(i => i.MustChangePassword)
+                .HasDefaultValue(true);
+        }
     }
 }

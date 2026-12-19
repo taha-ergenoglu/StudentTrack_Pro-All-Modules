@@ -23,7 +23,10 @@ namespace StudentTrackingPro.API.Controllers
             // Taha Bey, sistemdeki tüm kurumları çekip listeleyecek olan algoritma ve EF Core komutları buraya yazılacak.
             try
             {
-                var institutions = await _context.Institutions.ToListAsync();
+                var institutions = await _context.Institutions
+                    .AsNoTracking()
+                    .Select(i => new { i.Id, i.Name })
+                    .ToListAsync();
                 return Ok(institutions);// return ifadesi ile institutions listesini JSON formatında döndürür.
             }
             catch (Exception)
@@ -43,7 +46,7 @@ namespace StudentTrackingPro.API.Controllers
             {
                 await _context.Institutions.AddAsync(institution);//İstemciden gelen json formatında gelen nesneyi veri tabanına eklemek için önce AddAsync() metodu ile bağlama (context) dahil etmeliyiz.
                 await _context.SaveChangesAsync();//Değişiklikleri veri tabanına kaydetmek için SaveChangesAsync() metodu çağrılır.
-                return Ok(institution);
+                return Ok(new { institution.Id, institution.Name });
             }
             catch (Exception)
             {
