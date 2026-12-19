@@ -186,6 +186,10 @@
                             <DockPanel Grid.Row="0" Margin="5,0,5,15">
                                 <TextBlock Text="Sistemde Kayıtlı Kurumlar" 
                                            FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Button x:Name="BtnResetInstitutionPassword" Content="Şifreyi Sıfırla"
+                                        Style="{StaticResource MaterialDesignOutlinedButton}" DockPanel.Dock="Right" Margin="8,0,0,0"
+                                        ToolTip="Tablodan seçili kurum için yeni 8 haneli geçici şifre üretir."
+                                        Click="BtnResetInstitutionPassword_Click"/>
                                 <Button x:Name="BtnRefreshInstitutions" Content="Listeyi Yenile" 
                                         Style="{StaticResource MaterialDesignFlatButton}" HorizontalAlignment="Right"
                                         Click="BtnRefreshInstitutions_Click"/>

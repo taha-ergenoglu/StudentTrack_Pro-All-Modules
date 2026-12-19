@@ -23,6 +23,14 @@ namespace OptiCenter
         public string Name { get; set; } = string.Empty;
     }
 
+    // Yeni kurum kaydı / şifre sıfırlama sonrası API'nin döndüğü kurum ID + geçici şifre paketi
+    public class InstitutionCredentialDto
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string TemporaryPassword { get; set; } = string.Empty;
+    }
+
     public class QuestionRowItem : INotifyPropertyChanged
     {
         private int _questionNoB;
@@ -445,9 +453,19 @@ namespace OptiCenter
 
                 if (response.IsSuccessStatusCode)
                 {
+                    var credentials = await response.Content.ReadFromJsonAsync<InstitutionCredentialDto>();
+
                     TxtInstitutionName.Text = string.Empty;
                     await LoadInstitutionsAsync();
-                    MessageBox.Show("Kurum başarıyla eklendi.", "Başarılı", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                    if (credentials != null)
+                    {
+                        ShowInstitutionCredentials(credentials, "Kurum Başarıyla Eklendi");
+                    }
+                    else
+                    {
+                        MessageBox.Show("Kurum başarıyla eklendi.", "Başarılı", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
                 }
                 else
                 {
@@ -463,6 +481,66 @@ namespace OptiCenter
             {
                 BtnAddInstitution.IsEnabled = true;
             }
+        }
+
+        // Seçili kurum için yeni 8 haneli geçici şifre üretir; eski şifre silinip yerine yenisinin hash'i yazılır.
+        private async void BtnResetInstitutionPassword_Click(object sender, RoutedEventArgs e)
+        {
+            if (DgInstitutions.SelectedItem is not InstitutionDto selectedInstitution)
+            {
+                MessageBox.Show("Lütfen tablodan şifresi sıfırlanacak kurumu seçiniz.", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var confirmation = MessageBox.Show(
+                $"'{selectedInstitution.Name}' (ID: {selectedInstitution.Id}) kurumunun mevcut şifresi silinecek ve yeni bir geçici şifre üretilecek.\n\nDevam etmek istiyor musunuz?",
+                "Şifre Sıfırlama Onayı",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (confirmation != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                BtnResetInstitutionPassword.IsEnabled = false;
+                var response = await _httpClient.PostAsync($"api/Institution/{selectedInstitution.Id}/reset-password", null);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var credentials = await response.Content.ReadFromJsonAsync<InstitutionCredentialDto>();
+                    if (credentials != null)
+                    {
+                        ShowInstitutionCredentials(credentials, "Şifre Sıfırlandı");
+                    }
+                }
+                else
+                {
+                    string err = await response.Content.ReadAsStringAsync();
+                    MessageBox.Show($"Şifre sıfırlanamadı ({response.StatusCode}):\n{err}", "API Hatası", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Bağlantı hatası:\n{ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                BtnResetInstitutionPassword.IsEnabled = true;
+            }
+        }
+
+        private static void ShowInstitutionCredentials(InstitutionCredentialDto credentials, string title)
+        {
+            MessageBox.Show(
+                $"Kurum: {credentials.Name}\n" +
+                $"Kurum ID: {credentials.Id}\n" +
+                $"Geçici Şifre: {credentials.TemporaryPassword}\n\n" +
+                "Bu şifre yalnızca bir kez gösterilir. Kuruma iletilmeden önce not alınız (Ctrl+C ile kopyalayabilirsiniz).\n" +
+                "Kurum ilk girişte bu geçici şifreyi değiştirmek zorundadır.",
+                title,
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
 
         // =========================================================================
