@@ -34,6 +34,12 @@ namespace OptiScanner.Mobile
         private const double AnswerRowStepY = 24.48;
         private const double AnswerOptionStepX = 24.75;
 
+        // Kağıt kavisinden kaynaklanan ±3 px mikro kaymaları tolere eden 9 noktalı arama ızgarası
+        private static readonly (int dx, int dy)[] MicroAlignmentOffsets =
+        {
+            (0, 0), (-3, 0), (3, 0), (0, -3), (0, 3), (-3, -3), (3, -3), (-3, 3), (3, 3)
+        };
+
         /// <summary>
         /// Kamera veya galeriden gelen ham optik form görüntüsünü işler;
         /// öğrenci numarasını, kitapçık türünü, cevapları ve doğrulama görselini döndürür.
@@ -175,8 +181,8 @@ namespace OptiScanner.Mobile
 
                     double ratio = CalculateBubbleFillRatio(alignedPixels, TargetWidth, TargetHeight, cx, cy, 6);
 
-                    // %40 üzeri kesin işaretleme, %24 - %40 arası silik/şüpheli işaretleme
-                    if (ratio > 0.40)
+                    // %36 üzeri kesin işaretleme, %24 - %36 arası silik/şüpheli işaretleme
+                    if (ratio > 0.36)
                         markedIndices.Add(opt);
                     else if (ratio > 0.24)
                         suspiciousIndices.Add(opt);
@@ -251,13 +257,13 @@ namespace OptiScanner.Mobile
 
         /// <summary>
         /// Baloncuğun çevresindeki küçük halkadan yerel kağıt parlaklığını ölçer ve
-        /// kırmızı kanal ağırlıklı nötr koyuluk oranını (0.0 - 1.0) hesaplar.
-        /// Eşit olmayan ışık, gölge ve pembe form baskısına karşı dayanıklıdır.
+        /// ±3 px mikro-hizalama ile kırmızı kanal ağırlıklı en yüksek nötr koyuluk oranını (0.0 - 1.0) hesaplar.
+        /// Eşit olmayan ışık, gölge, pembe form baskısı ve hafif kağıt kavisine karşı dayanıklıdır.
         /// </summary>
         private static double CalculateBubbleFillRatio(SKColor[] pixels, int width, int height, int centerX, int centerY, int coreRadius)
         {
-            int ringInner = coreRadius + 3;
-            int ringOuter = coreRadius + 7;
+            int ringInner = coreRadius + 4;
+            int ringOuter = coreRadius + 8;
             int ringInnerSq = ringInner * ringInner;
             int ringOuterSq = ringOuter * ringOuter;
 
@@ -293,38 +299,52 @@ namespace OptiScanner.Mobile
             double localPaperBg = ringLuminances[(int)(ringLuminances.Count * 0.78)];
             double threshold = localPaperBg * 0.68;
 
-            int totalPixels = 0;
-            int darkPixels = 0;
             int coreRadiusSq = coreRadius * coreRadius;
+            double bestRatio = 0.0;
 
-            for (int dy = -coreRadius; dy <= coreRadius; dy++)
+            foreach (var (ox, oy) in MicroAlignmentOffsets)
             {
-                int ny = centerY + dy;
-                if (ny < 0 || ny >= height)
-                    continue;
+                int scx = centerX + ox;
+                int scy = centerY + oy;
+                int totalPixels = 0;
+                int darkPixels = 0;
 
-                int dy2 = dy * dy;
-                int rowOffset = ny * width;
-
-                for (int dx = -coreRadius; dx <= coreRadius; dx++)
+                for (int dy = -coreRadius; dy <= coreRadius; dy++)
                 {
-                    int nx = centerX + dx;
-                    if (nx < 0 || nx >= width)
+                    int ny = scy + dy;
+                    if (ny < 0 || ny >= height)
                         continue;
 
-                    if ((dx * dx) + dy2 <= coreRadiusSq)
-                    {
-                        totalPixels++;
-                        SKColor c = pixels[rowOffset + nx];
+                    int dy2 = dy * dy;
+                    int rowOffset = ny * width;
 
-                        // Pembe/kırmızı baskı çizgilerini elemek için nötr koyuluk + yerel zemin karşılaştırması.
-                        if (GetRedWeightedLuminance(c) < threshold && Math.Abs(c.Red - c.Green) < 45)
-                            darkPixels++;
+                    for (int dx = -coreRadius; dx <= coreRadius; dx++)
+                    {
+                        int nx = scx + dx;
+                        if (nx < 0 || nx >= width)
+                            continue;
+
+                        if ((dx * dx) + dy2 <= coreRadiusSq)
+                        {
+                            totalPixels++;
+                            SKColor c = pixels[rowOffset + nx];
+
+                            // Pembe/kırmızı baskı çizgilerini elemek için nötr koyuluk + yerel zemin karşılaştırması.
+                            if (GetRedWeightedLuminance(c) < threshold && Math.Abs(c.Red - c.Green) < 45)
+                                darkPixels++;
+                        }
                     }
+                }
+
+                if (totalPixels > 0)
+                {
+                    double ratio = (double)darkPixels / totalPixels;
+                    if (ratio > bestRatio)
+                        bestRatio = ratio;
                 }
             }
 
-            return totalPixels == 0 ? 0.0 : (double)darkPixels / totalPixels;
+            return bestRatio;
         }
 
         private static double GetRedWeightedLuminance(SKColor c) =>
